@@ -1,0 +1,46 @@
+name: Update visitor map
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+
+permissions:
+  contents: write
+
+concurrency: visitor-stats
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch 30-day country totals
+        id: stats
+        env:
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+        run: |
+          if [[ -z "$UMAMI_API_KEY" ]]; then
+            echo "::notice::Set the UMAMI_API_KEY secret to enable visitor statistics."
+            exit 0
+          fi
+          node scripts/sync-visitors.mjs
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the aggregate snapshot on a separate data branch
+        if: steps.stats.outputs.ready == 'true'
+        env:
+          GIT_INDEX_FILE: ${{ runner.temp }}/visitor-stats.index
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          parent=()
+          if [[ -n "$(git ls-remote --heads origin refs/heads/visitor-stats)" ]]; then
+            git fetch --depth=1 origin refs/heads/visitor-stats
+            git read-tree FETCH_HEAD
+            parent=(-p FETCH_HEAD)
+          fi
+          git add -- visitors.json
+          revision=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Refresh visitor totals")
+          git push origin "$revision:refs/heads/visitor-stats"

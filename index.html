@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Junfeng Xia (夏俊锋) | Neuroscience Representation Learning | SUSTech</title>
-  <meta name="description" content="Academic homepage of Junfeng Xia (夏俊锋), an M.Sc. student at SUSTech interested in neuroscience representation learning and applying for Fall 2027 Ph.D. programs.">
+  <title>Junfeng Xia (夏俊锋) | NeuroAI &amp; Brain Foundation Models | SUSTech</title>
+  <meta name="description" content="Academic homepage of Junfeng Xia (夏俊锋), an M.Sc. student at SUSTech interested in NeuroAI and brain foundation models and applying for Fall 2027 Ph.D. programs.">
   <meta name="author" content="Junfeng Xia">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://redmao4869.github.io/">
@@ -14,8 +14,8 @@
   <meta property="profile:first_name" content="Junfeng">
   <meta property="profile:last_name" content="Xia">
   <meta property="og:site_name" content="Junfeng Xia">
-  <meta property="og:title" content="Junfeng Xia (夏俊锋) | Neuroscience Representation Learning | SUSTech">
-  <meta property="og:description" content="Academic homepage of Junfeng Xia (夏俊锋), an M.Sc. student at SUSTech interested in neuroscience representation learning and applying for Fall 2027 Ph.D. programs.">
+  <meta property="og:title" content="Junfeng Xia (夏俊锋) | NeuroAI &amp; Brain Foundation Models | SUSTech">
+  <meta property="og:description" content="Academic homepage of Junfeng Xia (夏俊锋), an M.Sc. student at SUSTech interested in NeuroAI and brain foundation models and applying for Fall 2027 Ph.D. programs.">
   <meta property="og:url" content="https://redmao4869.github.io/">
   <meta property="og:image" content="https://redmao4869.github.io/assets/profile-lighthouse-crab.png">
   <meta property="og:image:type" content="image/png">
@@ -23,15 +23,15 @@
   <meta property="og:image:height" content="1080">
   <meta property="og:image:alt" content="Pixel fox resting in a boat beneath a lighthouse at night">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Junfeng Xia (夏俊锋) | Neuroscience Representation Learning | SUSTech">
-  <meta name="twitter:description" content="Academic homepage of Junfeng Xia (夏俊锋), an M.Sc. student at SUSTech interested in neuroscience representation learning and applying for Fall 2027 Ph.D. programs.">
+  <meta name="twitter:title" content="Junfeng Xia (夏俊锋) | NeuroAI &amp; Brain Foundation Models | SUSTech">
+  <meta name="twitter:description" content="Academic homepage of Junfeng Xia (夏俊锋), an M.Sc. student at SUSTech interested in NeuroAI and brain foundation models and applying for Fall 2027 Ph.D. programs.">
   <meta name="twitter:image" content="https://redmao4869.github.io/assets/profile-lighthouse-crab.png">
   <meta name="twitter:image:alt" content="Pixel fox resting in a boat beneath a lighthouse at night">
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+        "three": "./assets/vendor/three-0.160.1/three.module.min.js",
+        "three/addons/": "./assets/vendor/three-0.160.1/"
       }
     }
   </script>
@@ -54,8 +54,8 @@
         "https://scholar.google.com/citations?user=VBB6XN8AAAAJ&hl=en/"
       ],
       "knowsAbout": [
-        "neuroscience representation learning",
-        "Information architecture of the brain"
+        "NeuroAI",
+        "Brain Foundation Model"
       ]
     }
   </script>
@@ -241,7 +241,8 @@
     }
 
     .mascot-corner.mascot-no-room {
-      display: none;
+      /* Keep the sign measurable when recalculating the available gutter. */
+      visibility: hidden;
     }
 
     @keyframes mascot-idle-wave {
@@ -284,22 +285,31 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      border-bottom: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
+    }
+
+    .topbar::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 -26px;
+      z-index: -1;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
     }
 
     .topbar-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: min(1440px, calc(100% - 32px));
+      width: min(1112px, calc(100% - 32px));
       min-height: 58px;
       margin: 0 auto;
       gap: 18px;
     }
 
     .site-title {
+      white-space: nowrap;
       color: var(--ink);
       font-weight: 700;
       text-decoration: none;
@@ -312,122 +322,111 @@
       justify-content: flex-end;
       gap: 6px 18px;
       font-size: 14px;
+      scroll-target-group: auto;
+    }
+
+    .nav-extras {
+      display: flex;
+      gap: inherit;
     }
 
     .nav-links a {
+      position: relative;
       color: var(--muted);
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .nav-links a:hover {
       color: var(--accent);
     }
 
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -3px;
+      height: 2px;
+      background: currentColor;
+      transform: scaleX(0);
+    }
+
+    .nav-links a:target-current {
+      color: var(--ink);
+    }
+
+    .nav-links a:target-current::after {
+      transform: scaleX(1);
+    }
+
     .shell {
       position: relative;
       z-index: 1;
-      display: grid;
-      grid-template-columns: clamp(340px, 28vw, 400px) minmax(0, 1fr);
-      gap: 48px;
-      width: min(1440px, calc(100% - 32px));
+      width: min(1180px, calc(100% - 32px));
       margin: 0 auto;
-      padding: 32px 0 72px;
-    }
-
-    .sidebar {
-      align-self: start;
-      position: sticky;
-      top: 88px;
+      padding-bottom: 56px;
     }
 
     .profile {
-      padding: 24px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--panel);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(16px);
+      display: grid;
+      grid-template-columns: 19% minmax(0, 1fr) 24%;
+      gap: 3%;
+      align-items: center;
+      padding: 8px 0 30px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--line);
     }
 
     .avatar {
-      width: 100%;
-      aspect-ratio: 1;
-      margin: 0 auto 18px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--paper);
-      overflow: hidden;
-    }
-
-    .avatar img {
       display: block;
       width: 100%;
-      height: 100%;
+      aspect-ratio: 1;
       object-fit: cover;
-      object-position: center;
+      border-radius: 8px;
     }
 
     .profile h1 {
       margin: 0;
-      text-align: center;
-      font-size: 24px;
-      line-height: 1.2;
-      letter-spacing: 0;
+      font-size: 32px;
+      line-height: 1.25;
     }
 
-    .profile .cn-name {
-      margin: 4px 0 0;
+    .cn-name {
       color: var(--muted);
-      text-align: center;
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 18px;
+      white-space: nowrap;
     }
 
     .profile .role {
-      margin: 8px 0 0;
-      color: var(--muted);
-      text-align: center;
-      font-size: 15px;
+      margin: 10px 0 0;
+      line-height: 1.5;
     }
 
-    .profile-list {
-      display: grid;
-      gap: 10px;
-      margin: 22px 0 0;
-      padding: 18px 0 0;
-      border-top: 1px solid var(--line);
-      list-style: none;
-      font-size: 14px;
-    }
-
-    .profile-list li {
-      display: grid;
-      grid-template-columns: 24px minmax(0, 1fr);
-      gap: 8px;
-      align-items: start;
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .profile-list .icon {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .profile-note {
-      margin: 20px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
+    .profile-list,
     .keyword-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin: 18px 0 0;
-      padding: 16px 0 0;
-      border-top: 1px solid var(--line);
+      gap: 8px 16px;
+      margin: 14px 0 0;
+      padding: 0;
       list-style: none;
+    }
+
+    .profile-list li {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .profile-list svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
+    }
+
+    .keyword-list {
+      gap: 6px;
     }
 
     .question-list {
@@ -451,26 +450,23 @@
     }
 
     .content {
+      --section-inset: 34px;
       position: relative;
       min-width: 0;
-      padding: 28px 34px 40px;
-      border-right: 1px solid var(--line);
-      border-left: 1px solid var(--line);
+      padding: 28px var(--section-inset) 40px;
       background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(1.5px);
     }
 
     .intro {
       padding: 0 0 28px;
-      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 86px;
     }
 
     .intro-brain {
-      display: none;
-      float: right;
-      width: clamp(190px, 21vw, 250px);
+      display: block;
+      width: 100%;
       aspect-ratio: 1.16;
-      margin: -2px 0 16px 24px;
       opacity: 1;
       background: transparent;
       filter: drop-shadow(0 16px 24px rgba(32, 35, 38, 0.22)) drop-shadow(0 0 16px rgba(255, 32, 18, 0.22));
@@ -486,29 +482,6 @@
       background: transparent url("assets/medical-brain-red.webp?v=20261026") center / contain no-repeat;
     }
 
-    @media (min-width: 861px) and (max-width: 1799px) {
-      .intro-brain {
-        display: block;
-      }
-    }
-
-    @media (min-width: 1800px) {
-      .content {
-        backdrop-filter: none;
-      }
-
-      .intro-brain {
-        position: fixed;
-        top: 122px;
-        right: 18px;
-        z-index: 2;
-        display: block;
-        float: none;
-        width: clamp(210px, calc((100vw - 1440px) / 2 - 14px), 340px);
-        margin: 0;
-      }
-    }
-
     .intro h2 {
       margin-top: 0;
       font-size: 30px;
@@ -516,32 +489,91 @@
       letter-spacing: 0;
     }
 
-    @media (min-width: 1100px) {
-      .intro {
-        min-height: 520px;
-        padding-right: clamp(180px, 18vw, 270px);
-      }
-    }
-
     .lead {
       color: var(--muted);
       font-size: 18px;
     }
 
+    .experience-list {
+      list-style: none;
+      padding: 0;
+      margin: 22px 0 0;
+    }
+
+    .experience-list li {
+      display: grid;
+      grid-template-columns: 155px 56px 1fr;
+      gap: 18px;
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .experience-list li:last-child {
+      padding-bottom: 0;
+    }
+
+    .experience-date,
+    .experience-list small {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .experience-list img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      padding: 5px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: white;
+    }
+
+    .experience-list h3 {
+      margin: 0 0 4px;
+      line-height: 1.4;
+      font-size: 19px;
+    }
+
+    .experience-list small {
+      display: block;
+      margin-top: 3px;
+    }
+
     .section {
-      padding: 30px 0;
-      border-bottom: 1px solid var(--line);
-      scroll-margin-top: 80px;
+      margin-inline: calc(-1 * var(--section-inset));
+      padding: 34px var(--section-inset);
+      scroll-margin-top: 64px;
+    }
+
+    .section:nth-of-type(even) {
+      background: rgba(245, 248, 252, 0.86);
     }
 
     .section h2 {
       margin: 0 0 16px;
-      font-size: 24px;
+      font-size: 27px;
+      font-weight: 600;
       line-height: 1.25;
       letter-spacing: 0;
     }
 
-    .section h3 {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .nav-links a::after {
+        transition: transform 200ms ease;
+      }
+
+      html:not(.ambient-motion-paused) .reveal-pending:not(:focus-within) {
+        opacity: 0;
+        transform: translateY(32px);
+      }
+
+      html:not(.ambient-motion-paused) .reveal-enter:not(:focus-within) {
+        transition: opacity 650ms ease-out, transform 780ms cubic-bezier(0.2, 0.65, 0.25, 1);
+        transition-delay: var(--reveal-delay, 0ms);
+      }
+    }
+
+    .section > h3 {
       margin: 24px 0 10px;
       font-size: 18px;
       letter-spacing: 0;
@@ -551,14 +583,12 @@
       margin: 0 0 12px;
     }
 
-    .compact-list,
-    .publication-list {
+    .compact-list {
       margin: 0;
       padding-left: 20px;
     }
 
-    .compact-list li,
-    .publication-list li {
+    .compact-list li {
       margin-bottom: 10px;
     }
 
@@ -689,37 +719,6 @@
       box-shadow: 0 10px 24px rgba(42, 51, 66, 0.12);
     }
 
-    .publication-card.braindit-publication-card,
-    .publication-card.brainsaber-publication-card,
-    .publication-card.brainworld-publication-card {
-      row-gap: 0;
-    }
-
-    .braindit-publication-animation,
-    .brainsaber-publication-animation,
-    .brainworld-publication-animation {
-      grid-column: 1 / -1;
-      width: 100%;
-      margin: 0;
-    }
-
-    .braindit-publication-animation img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      object-fit: contain;
-    }
-
-    .brainsaber-publication-animation img,
-    .brainworld-publication-animation img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      object-fit: contain;
-    }
-
     .tag-row {
       display: flex;
       flex-wrap: wrap;
@@ -745,36 +744,32 @@
       font-size: 14px;
     }
 
-    .publication-list strong {
-      color: var(--ink);
-    }
-
-    .publication-list .author-me,
     .publication-cards .author-me {
       color: var(--accent);
       font-weight: 700;
     }
 
     .publication-cards {
+      container-type: inline-size;
       display: grid;
-      gap: 28px;
+      gap: 20px;
       margin-top: 18px;
     }
 
     .publication-card {
       display: grid;
-      grid-template-columns: minmax(220px, 36%) minmax(0, 1fr);
-      gap: 26px;
+      grid-template-columns: minmax(224px, 31%) minmax(0, 1fr);
+      gap: 22px;
       align-items: center;
-      padding-bottom: 28px;
+      padding-bottom: 20px;
       border-bottom: 1px solid var(--line);
     }
 
-    .publication-card.wide-publication-card {
-      grid-template-columns: minmax(280px, 44%) minmax(0, 1fr);
+    .publication-card[hidden] {
+      display: none;
     }
 
-    .publication-card:last-child {
+    .publication-card:nth-last-child(1 of :not([hidden])) {
       padding-bottom: 0;
       border-bottom: 0;
     }
@@ -782,8 +777,6 @@
     .publication-figure {
       display: block;
       margin: 0;
-      padding-top: 10px;
-      position: relative;
     }
 
     .publication-figure img {
@@ -791,59 +784,107 @@
       width: 100%;
       aspect-ratio: 16 / 10;
       object-fit: contain;
+      padding: 4px;
       border: 1px solid var(--line);
       border-radius: 6px;
       background: #ffffff;
-      box-shadow: 0 10px 24px rgba(42, 51, 66, 0.12);
+      box-shadow: 0 3px 10px rgba(42, 51, 66, 0.06);
     }
 
-    .wide-publication-card .publication-figure img {
-      aspect-ratio: 16 / 9;
-      object-fit: contain;
-      object-position: center;
-    }
-
-    .publication-badge {
-      position: absolute;
-      top: 0;
-      left: 10px;
-      z-index: 1;
-      display: inline-flex;
+    .publication-heading {
+      display: flex;
       align-items: center;
-      min-height: 24px;
-      padding: 0 10px;
-      border-radius: 5px;
-      color: #ffffff;
-      background: var(--accent);
-      box-shadow: 0 5px 12px rgba(42, 51, 66, 0.14);
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1;
-      white-space: nowrap;
+      gap: 12px;
     }
 
-    .publication-badge.preprint {
-      background: #087f7c;
+    .work-count:not(:empty) {
+      min-width: 84px;
+      padding: 5px 11px;
+      border: 1px solid #cddff8;
+      border-radius: 999px;
+      background: #f3f8ff;
+      color: #31568a;
+      font: 600 14px/1.5 "Segoe UI", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .filters:not([hidden]),
+    .publication-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filters button {
+      background: #fff;
+      color: #425470;
+      border: 1px solid #c6d7ee;
+      border-radius: 999px;
+      padding: 6px 15px;
+      font: 600 14px/1.4 "Segoe UI", Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .filters button:hover {
+      background: #ecf3fb;
+    }
+
+    .filters button[aria-pressed="true"] {
+      color: #142c49;
+      background: #b2ccee;
+      border-color: #8eb4e4;
+    }
+
+    .publication-tags {
+      margin-bottom: 9px;
+    }
+
+    .publication-badge, .author-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 1px solid #cfdef4;
+      border-radius: 6px;
+      color: #22426d;
+      background: #e9f1fd;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .author-badge {
+      color: #465975;
+      background: #f5f8fc;
+      border-color: #dfe7f1;
+    }
+
+    [data-status="preprint"] .publication-badge {
+      color: #0b615e;
+      background: #e8f6f4;
+      border-color: #bcdedb;
     }
 
     .publication-badge.oral,
     .publication-badge.award-highlight {
-      background: #b42318;
-      box-shadow: 0 5px 12px rgba(180, 35, 24, 0.24);
-    }
-
-    .publication-badge.brainsaber-badge {
-      color: #fffdf4;
-      background: #243b78;
-      box-shadow: inset 0 0 0 1px #d2ae4a, 0 5px 12px rgba(42, 51, 66, 0.14);
-    }
-
-    .publication-badge.journal {
-      background: var(--accent-2);
+      color: #a22518;
+      background: #fdf0ee;
+      border-color: #f1c8bf;
     }
 
     .publication-entry {
       min-width: 0;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .publication-entry p {
+      margin-bottom: 7px;
+    }
+
+    .publication-entry p:last-child {
+      margin-bottom: 0;
     }
 
     .publication-card.text-only {
@@ -851,7 +892,6 @@
     }
 
     .publication-title {
-      margin: 0 0 8px;
       font-size: 17px;
       font-weight: 700;
       line-height: 1.42;
@@ -878,11 +918,6 @@
     .publication-title a:hover {
       color: var(--accent);
       text-decoration: underline;
-    }
-
-    .publication-authors,
-    .publication-venue {
-      margin: 0 0 6px;
     }
 
     .publication-authors {
@@ -938,6 +973,7 @@
 
     .section-heading-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
@@ -946,6 +982,123 @@
 
     .section-heading-row h2 {
       margin: 0;
+    }
+
+    .book-entry {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin: 0;
+    }
+
+    .book-entry > a {
+      flex: 0 0 100px;
+      cursor: zoom-in;
+    }
+
+    .book-entry img {
+      display: block;
+      width: 100%;
+      height: auto;
+      mix-blend-mode: multiply;
+    }
+
+    .book-entry figcaption {
+      color: var(--muted);
+    }
+
+    .book-entry strong {
+      display: block;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .table-tennis p:last-child {
+      margin-bottom: 0;
+    }
+
+    .table-tennis a {
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .table-tennis img {
+      vertical-align: middle;
+      margin-right: 4px;
+      border-radius: 3px;
+    }
+
+    #visitors {
+      background: #f5faf9;
+    }
+
+    .visitor-period, .visitor-summary {
+      color: #536b68;
+      font-size: 14px;
+    }
+
+    .visitor-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(225px, 29%);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .visitor-panel object {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1000 / 475;
+    }
+
+    .visitor-summary {
+      border-left: 1px solid #cfdfdd;
+      padding-left: 24px;
+    }
+
+    .visitor-summary h3 {
+      color: #193e39;
+      font-size: 17px;
+      margin: 0 0 8px;
+    }
+
+    .visitor-summary ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 258px;
+      overflow-y: auto;
+    }
+
+    .visitor-summary button {
+      display: flex;
+      width: 100%;
+      align-items: baseline;
+      gap: 12px;
+      justify-content: space-between;
+      text-align: left;
+      font: inherit;
+      color: #265c56;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #daebe7;
+      padding: 8px 6px;
+      cursor: pointer;
+    }
+
+    .visitor-summary button[aria-pressed="true"] {
+      color: #a43c22;
+      background: #ffede5;
+    }
+
+    .visitor-summary button:focus-visible {
+      outline: 2px solid #02746d;
+      outline-offset: -2px;
+    }
+
+    .visitor-summary strong {
+      font-variant-numeric: tabular-nums;
     }
 
     .gallery-controls {
@@ -1033,6 +1186,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
       .gallery-viewport {
         overflow-x: auto;
       }
@@ -1076,6 +1233,17 @@
       }
     }
 
+    @container (max-width: 590px) {
+      .publication-card {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .publication-figure img {
+        aspect-ratio: 16 / 9;
+      }
+    }
+
     @media (max-width: 860px) {
       .mascot-corner {
         display: none;
@@ -1084,68 +1252,40 @@
       .topbar-inner {
         align-items: flex-start;
         flex-direction: column;
-        padding: 14px 0;
+        padding: 10px 0;
+        gap: 8px;
       }
 
       .nav-links {
         width: 100%;
         min-width: 0;
         justify-content: flex-start;
+        font-size: 13px;
+        gap: 6px 14px;
       }
 
-      .shell {
-        grid-template-columns: 1fr;
-        gap: 28px;
-        padding-top: 26px;
+      .intro, .section {
+        scroll-margin-top: 132px;
       }
 
       .content {
-        padding: 24px 22px 34px;
-      }
-
-      .sidebar {
-        position: static;
+        --section-inset: 22px;
+        padding-block: 24px 34px;
       }
 
       .profile {
-        display: grid;
-        grid-template-columns: 180px minmax(0, 1fr);
+        grid-template-columns: 21% minmax(0, 1fr) 23%;
         gap: 18px;
-        align-items: center;
       }
 
-      .avatar {
-        width: 180px;
-        margin: 0;
-      }
-
-      .profile h1,
-      .profile .cn-name,
-      .profile .role {
-        text-align: left;
-      }
-
-      .profile-list,
-      .profile-note {
-        grid-column: 1 / -1;
+      .experience-list li {
+        grid-template-columns: 124px 56px 1fr;
+        gap: 12px;
       }
 
       .highlight-grid,
       .two-column {
         grid-template-columns: 1fr;
-      }
-
-      .publication-card {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
-      .publication-card.wide-publication-card {
-        grid-template-columns: 1fr;
-      }
-
-      .publication-figure img {
-        aspect-ratio: 16 / 9;
       }
 
       .news-list li {
@@ -1158,29 +1298,98 @@
       }
     }
 
+    @media (max-width: 720px) {
+      .visitor-panel {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .visitor-summary {
+        padding: 14px 0 0;
+        border: 0;
+        border-top: 1px solid #cfdfdd;
+      }
+
+      .book-entry {
+        gap: 14px;
+      }
+
+      .book-entry > a {
+        flex-basis: 80px;
+      }
+
+      .book-entry strong {
+        font-size: 16px;
+      }
+
+      .profile {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-items: center;
+        text-align: center;
+      }
+
+      .profile-info {
+        grid-area: 2 / 1 / 3 / -1;
+      }
+
+      .avatar, .intro-brain {
+        max-width: 192px;
+      }
+
+      .profile-list, .keyword-list {
+        justify-content: center;
+      }
+
+      .experience-list li {
+        grid-template-columns: 50px minmax(0, 1fr);
+        gap: 4px 14px;
+      }
+
+      .experience-list img {
+        grid-area: 1 / 1 / 3 / 2;
+        width: 50px;
+        height: 50px;
+      }
+
+      .experience-list h3 {
+        font-size: 17px;
+      }
+    }
+
     @media (max-width: 560px) {
       body {
         font-size: 15px;
       }
 
-      .profile {
-        grid-template-columns: 1fr;
-      }
-
-      .avatar {
-        width: 100%;
-        max-width: 300px;
-        margin: 0 auto;
-      }
-
-      .profile h1,
-      .profile .cn-name,
-      .profile .role {
-        text-align: center;
+      .profile h1 {
+        font-size: 26px;
       }
 
       .intro h2 {
         font-size: 25px;
+      }
+
+      .publication-heading {
+        gap: 8px;
+      }
+
+      .publication-heading h2 {
+        font-size: 22px;
+      }
+
+      .work-count:not(:empty) {
+        min-width: 70px;
+        font-size: 12px;
+        padding: 4px 8px;
+      }
+
+      .filters:not([hidden]) {
+        gap: 5px;
+      }
+
+      .filters button {
+        font-size: 13px;
+        padding: 7px 9px;
       }
 
       .section-heading-row {
@@ -1193,8 +1402,9 @@
       }
 
       .content {
+        --section-inset: 16px;
         margin: 0 -8px;
-        padding: 22px 16px 30px;
+        padding-block: 22px 30px;
       }
 
       .background-motion-button {
@@ -1202,6 +1412,16 @@
         bottom: 12px;
         width: 38px;
         height: 38px;
+      }
+    }
+    @media (max-width: 360px) {
+      .publication-heading h2 {
+        font-size: 19px;
+      }
+
+      .filters button {
+        font-size: 12px;
+        padding-inline: 6px;
       }
     }
   </style>
@@ -1228,50 +1448,46 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#about">About</a>
         <a href="#news">News</a>
+        <a href="#experience">Experience</a>
         <a href="#research-line">Research Line</a>
         <a href="#publications">Selected Publications</a>
-        <a href="#other-publications">Other Publications</a>
-        <a href="#manuscripts">Manuscripts</a>
         <a href="#books">Books</a>
         <a href="#service">Service</a>
-        <a href="#gallery">Gallery</a>
+        <span class="nav-extras">
+          <a href="#interests">Interests</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#visitors">Visitors</a>
+        </span>
       </nav>
     </div>
   </header>
 
   <main class="shell">
-    <aside class="sidebar" aria-label="Profile">
-      <section class="profile">
-        <div class="avatar">
-          <img src="assets/profile-lighthouse-crab.png" alt="Lighthouse and pixel crab at night">
-        </div>
-        <div>
-          <h1>Junfeng Xia</h1>
-          <p class="cn-name">夏俊锋</p>
-          <p class="role">M.Sc. Student in Biomedical Engineering<br>Southern University of Science and Technology</p>
-        </div>
-        <ul class="profile-list">
-          <li><span class="icon">#</span><span>Shenzhen, China</span></li>
-          <li><span class="icon">@</span><a href="mailto:maoofiu@gmail.com">maoofiu@gmail.com</a></li>
-          <li><span class="icon">G</span><a href="https://github.com/REDMAO4869">GitHub</a></li>
-          <li><span class="icon">S</span><a href="https://scholar.google.com/citations?user=VBB6XN8AAAAJ&amp;hl=en/">Google Scholar</a></li>
-        </ul>
-        <ul class="keyword-list" aria-label="Research keywords">
-          <li>neuroscience representation learning</li>
-          <li>Information architecture of the brain</li>
-        </ul>
-      </section>
-    </aside>
-
     <div class="content">
       <section class="intro" id="about">
+        <div class="profile">
+          <img class="avatar" src="assets/profile-lighthouse-crab.png" alt="Pixel fox resting beneath a lighthouse at night">
+          <div class="profile-info">
+            <h1>Junfeng Xia <span class="cn-name">夏俊锋</span></h1>
+            <p class="role">M.Sc. Student in Biomedical Engineering<br>Southern University of Science and Technology</p>
+            <ul class="profile-list">
+              <li><svg aria-hidden="true"><use href="assets/contact-icons.svg#map-pin"/></svg>Shenzhen, China</li>
+              <li><svg aria-hidden="true"><use href="assets/contact-icons.svg#mail"/></svg><a href="mailto:maoofiu@gmail.com">maoofiu@gmail.com</a></li>
+              <li><svg aria-hidden="true"><use href="assets/contact-icons.svg#github"/></svg><a href="https://github.com/REDMAO4869">GitHub</a></li>
+              <li><svg aria-hidden="true"><use href="assets/contact-icons.svg#graduation-cap"/></svg><a href="https://scholar.google.com/citations?user=VBB6XN8AAAAJ&amp;hl=en">Google Scholar</a></li>
+            </ul>
+            <ul class="keyword-list" aria-label="Research keywords">
+              <li>NeuroAI</li>
+              <li>Brain Foundation Model</li>
+            </ul>
+          </div>
+          <canvas class="intro-brain" id="brain-model-canvas" aria-hidden="true"></canvas>
+        </div>
         <h2>About</h2>
-        <canvas class="intro-brain" id="brain-model-canvas" aria-hidden="true"></canvas>
         <p class="lead">
           I am Junfeng Xia (夏俊锋), a master's student in Biomedical Engineering at Southern University of Science and
           Technology, advised by Prof. <a href="https://scholar.google.com/citations?hl=en&amp;user=UpP9hJ8AAAAJ"><strong>Quanying Liu (刘泉影)</strong></a>. I expect to graduate in June 2027 and am applying for
-          <strong>Fall 2027 Ph.D. programs</strong>. Before joining SUSTech, I received my B.Eng. in Computer
-          Science and Technology from Zhengzhou University, where I was advised by Prof. <a href="https://scholar.google.com/citations?hl=en&amp;user=gcHR3f8AAAAJ&amp;view_op=list_works&amp;sortby=pubdate"><strong>Qidong Liu (刘起东)</strong></a>.
+          <strong>Fall 2027 Ph.D. programs</strong>.
         </p>
         <p>
           I also collaborate with Prof. <a href="https://scholar.google.com/citations?hl=en&amp;user=SSbjWKAAAAAJ"><strong>Hongkai Wen (温洪凯)</strong></a> at the University of Warwick and Prof. <a href="https://scholar.google.com/citations?hl=en&amp;user=0MtAVz4AAAAJ"><strong>Jianfeng Feng (冯建峰)</strong></a> at Fudan University on several research projects.
@@ -1308,173 +1524,233 @@
         </ul>
       </section>
 
+      <section class="section" id="experience">
+        <h2>Education &amp; Experience</h2>
+        <ul class="experience-list">
+          <li>
+            <span class="experience-date">2024 &ndash; Present</span>
+            <img src="assets/sustech.png" alt="" loading="lazy">
+            <div>
+              <h3>Southern University of Science and Technology</h3>
+              M.Sc. in Biomedical Engineering &middot; NCC Lab
+              <small>Advisor: Prof. Quanying Liu &middot; Expected June 2027</small>
+            </div>
+          </li>
+          <li>
+            <span class="experience-date">Jun 2025</span>
+            <img src="assets/cuhk.png" alt="" loading="lazy">
+            <div>
+              <h3>The Chinese University of Hong Kong</h3>
+              Summer School
+            </div>
+          </li>
+          <li>
+            <span class="experience-date">2020 &ndash; 2024</span>
+            <img src="assets/zzu.png" alt="" loading="lazy">
+            <div>
+              <h3>Zhengzhou University</h3>
+              B.Eng. in Computer Science and Technology
+              <small>Advisor: Prof. Qidong Liu</small>
+            </div>
+          </li>
+        </ul>
+      </section>
+
       <section class="section" id="research-line">
         <h2>Research Line</h2>
         <figure class="research-line-figure">
-          <a href="assets/research-line.png?v=20261214" target="_blank" rel="noopener noreferrer" title="Open the full-size research roadmap">
-            <img src="assets/research-line.png?v=20261214" alt="Research roadmap from fMRI and multimodal brain modeling to brain understanding and closed-loop control" loading="lazy">
+          <a href="assets/research-line.png?v=20261215-14" target="_blank" rel="noopener noreferrer" title="Open the full-size research roadmap">
+            <img src="assets/research-line.png?v=20261215-14" width="2323" height="1779" alt="Brain modeling with ROI, voxel and multimodal data; understanding the human brain and brain-AI relations; and future digital twin control" loading="lazy">
           </a>
         </figure>
       </section>
 
       <section class="section" id="publications">
-        <h2>Selected Publications</h2>
+        <div class="section-heading-row">
+          <div class="publication-heading">
+            <h2>Selected Publications</h2>
+            <span class="work-count" role="status" aria-atomic="true"></span>
+          </div>
+          <div class="filters" role="group" aria-label="Filter publications" hidden>
+            <button type="button" data-filter="accepted" aria-pressed="false">Accepted</button>
+            <button type="button" data-filter="first" aria-pressed="false">First / Co-first</button>
+            <button type="button" data-filter="preprint" aria-pressed="false">Preprints</button>
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+          </div>
+        </div>
         <p class="note">* denotes equal contribution.</p>
         <div class="publication-cards">
-          <article class="publication-card wide-publication-card braindit-publication-card">
+          <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <span class="publication-badge award-highlight">MICCAI 2026 BPA &amp; YSA Shortlist</span>
               <img src="assets/publications/brain-dit.png?v=20260921-cover" alt="Brain-DiT framework overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge award-highlight">MICCAI 2026 BPA &amp; YSA Shortlist</span>
+                <span class="author-badge">First author</span>
+              </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2604.12683"><span class="braindit-logo"><span class="visually-hidden">Brain-DiT</span></span>: A Universal Multi-state fMRI Foundation Model with Metadata-Conditioned Pretraining</a></p>
               <p class="publication-authors"><strong class="author-me">Junfeng Xia</strong>, Wenhao Ye, Xuanye Pan, Xinke Shen, Mo Wang, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>MICCAI 2026</strong> (🥇 <strong class="award-name">Best Paper Award</strong> &amp; <strong class="award-name">Young Scientist Award</strong> Shortlist). <span class="meta">First author.</span><a class="publication-code-link" href="https://github.com/REDMAO4869/Brain-DiT" target="_blank" rel="noopener noreferrer" aria-label="Brain-DiT GitHub repository">GitHub</a><a class="publication-code-link" href="assets/posters/brain-dit-poster.pdf" download="Brain-DiT-Poster.pdf" aria-label="Download the Brain-DiT poster">Poster</a></p>
+              <p class="publication-venue"><strong>MICCAI 2026</strong> (🥇 <strong class="award-name">Best Paper Award</strong> &amp; <strong class="award-name">Young Scientist Award</strong> Shortlist).<a class="publication-code-link" href="https://github.com/REDMAO4869/Brain-DiT" target="_blank" rel="noopener noreferrer" aria-label="Brain-DiT GitHub repository">GitHub</a><a class="publication-code-link" href="assets/posters/brain-dit-poster.pdf" download="Brain-DiT-Poster.pdf" aria-label="Download the Brain-DiT poster">Poster</a><a class="publication-code-link" href="assets/animations/brain-dit-two-page.gif?v=20260921-two-page" target="_blank" rel="noopener noreferrer" aria-label="Brain-DiT animation (opens in a new tab)">Animation</a></p>
             </div>
-            <figure class="braindit-publication-animation">
-              <img src="assets/animations/brain-dit-two-page.gif?v=20260921-two-page" alt="Two-page animated overview of Brain-DiT pretraining and downstream adaptation" loading="lazy" decoding="async">
-            </figure>
           </article>
-          <article class="publication-card wide-publication-card brainworld-publication-card">
+          <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <span class="publication-badge oral">NeurIPS 2026 · ORAL · TOP 0.36%</span>
               <img src="assets/publications/brainworld.png" alt="BrainWorld framework overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge oral">NeurIPS 2026 · ORAL · TOP 0.36%</span>
+                <span class="author-badge">First author</span>
+              </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2606.17742"><span class="brainworld-name"><span class="brainworld-brain">Brain</span><span class="brainworld-ocean">Wor</span><span class="brainworld-land">ld</span></span><span class="brainworld-icon" aria-hidden="true">🌍</span>: A Structural-Prior-Conditioned Generative Model for Whole-Brain 4D fMRI Dynamics</a></p>
               <p class="publication-authors"><strong class="author-me">Junfeng Xia</strong>, Wenhao Ye, Junxiang Zhang, Xuanye Pan, Mo Wang, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>NeurIPS</strong>, 2026 (<strong>Oral</strong>, <span class="top-percent">TOP 0.36%</span>). <span class="meta">First author.</span><a class="publication-code-link" href="https://github.com/REDMAO4869/BrainWorld#motivation" target="_blank" rel="noopener noreferrer" aria-label="BrainWorld GitHub repository">GitHub</a></p>
+              <p class="publication-venue"><strong>NeurIPS</strong>, 2026 (<strong>Oral</strong>, <span class="top-percent">TOP 0.36%</span>).<a class="publication-code-link" href="https://github.com/REDMAO4869/BrainWorld#motivation" target="_blank" rel="noopener noreferrer" aria-label="BrainWorld GitHub repository">GitHub</a><a class="publication-code-link" href="assets/animations/brainworld-complete-v7-web.gif?v=20260921" target="_blank" rel="noopener noreferrer" aria-label="BrainWorld animation (opens in a new tab)">Animation</a></p>
             </div>
-            <figure class="brainworld-publication-animation">
-              <img src="assets/animations/brainworld-complete-v7-web.gif?v=20260921" alt="Six-page animated overview of the BrainWorld framework" loading="lazy" decoding="async">
-            </figure>
           </article>
-          <article class="publication-card wide-publication-card brainsaber-publication-card">
+          <article class="publication-card" data-status="preprint">
             <figure class="publication-figure">
-              <span class="publication-badge brainsaber-badge">ICLR · UNDER REVIEW</span>
               <img src="assets/publications/brainsaber.png" alt="BrainSaber information decomposition framework for functional brain atlas construction" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">ICLR · Under review</span>
+                <span class="author-badge">First author</span>
+              </div>
               <p class="publication-title brainsaber-title"><img class="brainsaber-wordmark" src="assets/brainsaber-logo-hd.png?v=20261024" alt="BrainSaber" width="3444" height="1392">: Reconstruction-Based Information Decomposition for Functional Brain Atlas Construction</p>
               <p class="publication-authors"><strong class="author-me">Junfeng Xia</strong>, Mo Wang, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>arXiv</strong>, 2026. <span class="meta">First author.</span></p>
+              <p class="publication-venue"><strong>arXiv</strong>, 2026.<a class="publication-code-link" href="assets/animations/brainsaber-framework-en.gif?v=20260921-web" target="_blank" rel="noopener noreferrer" aria-label="BrainSaber animation (opens in a new tab)">Animation</a></p>
             </div>
-            <figure class="brainsaber-publication-animation">
-              <img src="assets/animations/brainsaber-framework-en.gif?v=20260921-web" alt="Animated overview of the BrainSaber framework" loading="lazy" decoding="async">
-            </figure>
           </article>
-          <article class="publication-card">
+          <article class="publication-card" data-status="preprint">
             <figure class="publication-figure">
-              <span class="publication-badge preprint">arXiv 2026</span>
               <img src="assets/publications/braintaskonomy.png" alt="BrainTaskonomy framework overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">arXiv 2026</span>
+                <span class="author-badge">First author</span>
+              </div>
               <p class="publication-title"><a href="https://arxiv.org/html/2609.10518v1">BrainTaskonomy: Learning How to Pretrain and What to Transfer in fMRI Foundation Models</a></p>
               <p class="publication-authors"><strong class="author-me">Junfeng Xia</strong>, Wenhao Ye, Junxiang Zhang, Jiayu Zuo, Mo Wang, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>arXiv:2609.10518</strong>, 2026. <span class="meta">First author.</span></p>
+              <p class="publication-venue"><strong>arXiv:2609.10518</strong>, 2026.</p>
             </div>
           </article>
-          <article class="publication-card">
+          <article class="publication-card" data-status="preprint">
             <figure class="publication-figure">
-              <span class="publication-badge preprint">AAAI · UNDER REVIEW</span>
               <img src="assets/publications/slim-brain.png" alt="SLIM-Brain architecture overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">arXiv 2025</span>
+                <span class="author-badge">Co-first author</span>
+              </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2512.21881">SLIM-Brain: A Data- and Training-Efficient Foundation Model for fMRI Data Analysis</a></p>
               <p class="publication-authors">Mo Wang*, <strong class="author-me">Junfeng Xia*</strong>, Wenhao Ye, Enyu Liu, Kaining Peng, Jianfeng Feng, Quanying Liu, and Hongkai Wen.</p>
-              <p class="publication-venue"><strong>arXiv:2512.21881</strong>, 2025. <span class="meta">Co-first author.</span><a class="publication-code-link" href="https://github.com/OneMore1/SLIM-Brain2026" target="_blank" rel="noopener noreferrer" aria-label="SLIM-Brain GitHub repository">GitHub</a></p>
+              <p class="publication-venue"><strong>arXiv:2512.21881</strong>, 2025.<a class="publication-code-link" href="https://github.com/OneMore1/SLIM-Brain2026" target="_blank" rel="noopener noreferrer" aria-label="SLIM-Brain GitHub repository">GitHub</a></p>
             </div>
           </article>
-          <article class="publication-card wide-publication-card flexibrain-publication-card">
+          <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <span class="publication-badge">ECCV 2026</span>
               <img src="assets/publications/flexibrain.png" alt="FlexiBrain architecture overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">ECCV 2026</span>
+                <span class="author-badge">Co-first author</span>
+              </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2606.11500">FlexiBrain: Resolution-Agnostic Voxel-Level Encoding for Native fMRI</a></p>
               <p class="publication-authors">Mo Wang*, Wenhao Ye*, <strong class="author-me">Junfeng Xia*</strong>, Minghao Xu, Hongkai Wen, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>ECCV</strong>, 2026. <span class="meta">Co-first author.</span><a class="publication-code-link" href="https://github.com/OneMore1/FlexiBrain" target="_blank" rel="noopener noreferrer" aria-label="FlexiBrain GitHub repository">GitHub</a></p>
+              <p class="publication-venue"><strong>ECCV</strong>, 2026.<a class="publication-code-link" href="https://github.com/OneMore1/FlexiBrain" target="_blank" rel="noopener noreferrer" aria-label="FlexiBrain GitHub repository">GitHub</a></p>
             </div>
           </article>
-          <article class="publication-card">
+          <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <span class="publication-badge journal">HBAI, IJCAI 2024</span>
               <img src="assets/publications/uncovering.png" alt="Cognitive taskonomy clustering overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">HBAI, IJCAI 2024</span>
+                <span class="author-badge">Co-first author</span>
+              </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2407.00033">Uncovering Cognitive Taskonomy through Transfer Learning in Masked Autoencoder-based fMRI Reconstruction</a></p>
               <p class="publication-authors">Youzhi Qu*, <strong class="author-me">Junfeng Xia*</strong>, Xinyao Jian, Wendu Li, Kaining Peng, Zhichao Liang, Haiyan Wu, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>HBAI,IJCAI(Oral)</strong>, 2024. <span class="meta">Co-first author.</span></p>
+              <p class="publication-venue"><strong>HBAI,IJCAI(Oral)</strong>, 2024.</p>
             </div>
           </article>
-          <article class="publication-card">
+          <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <span class="publication-badge">ICML 2026</span>
               <img src="assets/publications/omni-fmri.png" alt="Omni-fMRI dynamic patching overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">ICML 2026</span>
+              </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2601.23090">Omni-fMRI: A Universal Atlas-Free fMRI Foundation Model</a></p>
               <p class="publication-authors">Mo Wang*, Wenhao Ye*, <strong class="author-me">Junfeng Xia</strong>, Junxiang Zhang, Xuanye Pan, Minghao Xu, Haotian Deng, Hongkai Wen, and Quanying Liu.</p>
               <p class="publication-venue"><strong>ICML</strong>, 2026.<a class="publication-code-link" href="https://github.com/OneMore1/Omni-fMRI" target="_blank" rel="noopener noreferrer" aria-label="Omni-fMRI GitHub repository">GitHub</a></p>
             </div>
           </article>
-          <article class="publication-card">
+          <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <span class="publication-badge">NeurIPS 2026</span>
               <img src="assets/manuscripts/flatclip.png" alt="FlatClip cortical flatmap evaluation overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">NeurIPS 2026</span>
+              </div>
               <p class="publication-title">FlatClip: Reusing Image Foundation Models for fMRI Representation Learning via Cortical Flatmaps</p>
-              <p class="publication-authors">Mo Wang, Wenhao Ye, Zihan Ning, Jiayu Zuo, <strong class="author-me">Junfeng Xia</strong>, Hongkai Wen, and Quanying Liu.</p>
+              <p class="publication-authors">Mo Wang, &hellip;, <strong class="author-me">Junfeng Xia</strong>, Hongkai Wen, and Quanying Liu.</p>
               <p class="publication-venue"><strong>NeurIPS</strong>, 2026 (<strong>Poster</strong>).<a class="publication-code-link" href="https://github.com/OneMore1/FlatClip" target="_blank" rel="noopener noreferrer" aria-label="FlatClip GitHub repository">GitHub</a></p>
             </div>
           </article>
-          <article class="publication-card">
+          <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <span class="publication-badge">AAAI 2027</span>
               <img src="assets/manuscripts/scaling-study.png" alt="Scaling study for fMRI foundation models overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">AAAI 2027</span>
+              </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2609.27232">A Scaling Study for fMRI Foundation Models</a></p>
               <p class="publication-authors">Wenhao Ye, Xuanye Pan, <strong class="author-me">Junfeng Xia</strong>, Junxiang Zhang, Junjie Yu, Mo Wang, and Quanying Liu.</p>
               <p class="publication-venue"><strong>AAAI</strong>, 2027.<a class="publication-code-link" href="https://github.com/derrz2/neurojepa" target="_blank" rel="noopener noreferrer" aria-label="A Scaling Study for fMRI Foundation Models GitHub repository">GitHub</a></p>
             </div>
           </article>
-          <article class="publication-card">
+          <article class="publication-card" data-status="preprint">
             <figure class="publication-figure">
-              <span class="publication-badge preprint">arXiv 2026</span>
               <img src="assets/manuscripts/coflu-brain.png" alt="CoFlu-Brain cofluctuation-based functional connectivity pretraining framework" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">arXiv 2026</span>
+              </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2610.15450">CoFlu-Brain: An fMRI Connectivity Foundation Model with Cofluctuation-Based Pretraining</a></p>
               <p class="publication-authors">Ziteng Sui, <strong class="author-me">Junfeng Xia</strong>, Wenhao Ye, Mo Wang, and Quanying Liu.</p>
               <p class="publication-venue"><strong>arXiv:2610.15450</strong>, 2026.</p>
             </div>
           </article>
-        </div>
-      </section>
-
-      <section class="section" id="other-publications">
-        <h2>Other Publications</h2>
-        <p class="note">* denotes equal contribution.</p>
-        <div class="publication-cards">
-          <article class="publication-card">
+          <article class="publication-card" data-status="accepted" id="other-publications">
             <figure class="publication-figure">
-              <span class="publication-badge journal">Advanced Materials 2025</span>
               <img src="assets/publications/advanced-materials.png" alt="Ion-gel nanofiber artificial synapse overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">Advanced Materials 2025</span>
+              </div>
               <p class="publication-title"><a href="https://doi.org/10.1002/adma.202419013">Ephaptic Coupling in Ultralow-Power Ion-Gel Nanofiber Artificial Synapses for Enhanced Working Memory</a></p>
               <p class="publication-authors">Yuanxia Chen, <strong class="author-me">Junfeng Xia</strong>, Youzhi Qu, Hongjie Zhang, Tingting Mei, Xinyi Zhu, Guoheng Xu, Dongyang Li, Li Wang, Quanying Liu, and Kai Xiao.</p>
               <p class="publication-venue"><strong>Advanced Materials</strong>, 37(16), 2419013, 2025.</p>
             </div>
           </article>
-          <article class="publication-card">
+          <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <span class="publication-badge journal">CAC 2024</span>
               <img src="assets/publications/genetic-algorithms.png" alt="Genetic algorithms for structural brain networks overview" loading="lazy">
             </figure>
             <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">CAC 2024</span>
+              </div>
               <p class="publication-title"><a href="https://ieeexplore.ieee.org/document/10865371/">A Genetic Algorithms for Optimizing Structural Brain Network Across Cognitive Tasks</a></p>
               <p class="publication-authors">Youzhi Qu*, Wendu Li*, <strong class="author-me">Junfeng Xia</strong>, Jiahao Tang, Kaining Peng, Zhichao Liang, Haiyan Wu, and Quanying Liu.</p>
               <p class="publication-venue"><strong>China Automation Congress</strong>, 5210-5215, 2024.</p>
@@ -1483,28 +1759,17 @@
         </div>
       </section>
 
-      <section class="section" id="manuscripts">
-        <h2>Manuscripts Under Review and In Preparation</h2>
-        <p class="note">* denotes equal contribution.</p>
-        <div class="publication-cards">
-          <article class="publication-card">
-            <figure class="publication-figure">
-              <img src="assets/manuscripts/information-hubs.png" alt="Prediction-based decomposition of synergistic, redundant, and unique information in human brain dynamics" loading="lazy">
-            </figure>
-            <div class="publication-entry">
-              <p class="publication-title">Uncovering information hubs in human brain dynamics through prediction-based decomposition</p>
-              <p class="publication-authors"><strong class="author-me">Junfeng Xia</strong>, Kaining Peng, Mo Wang, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>Manuscript in preparation</strong>.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
       <section class="section" id="books">
         <h2>Books</h2>
-        <ul class="publication-list">
-          <li><em>Human Brain Intelligence and Artificial Intelligence</em>. <strong>Tsinghua University Press</strong>, 2025.</li>
-        </ul>
+        <figure class="book-entry">
+          <a href="assets/human-brain-intelligence.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size book cover">
+            <img src="assets/human-brain-intelligence.png" width="362" height="468" alt="人脑智能与人工智能" loading="lazy">
+          </a>
+          <figcaption>
+            <strong><a href="https://www.tup.com.cn/booksCenter/book_10703301.html" target="_blank" rel="noopener noreferrer">Human Brain Intelligence and Artificial Intelligence</a></strong>
+            Tsinghua University Press, 2025
+          </figcaption>
+        </figure>
       </section>
 
       <section class="section" id="service">
@@ -1520,8 +1785,23 @@
         <h3>Academic Activities</h3>
         <ul class="compact-list">
           <li>Visiting Student, Neural Computing and Control Lab, Southern University of Science and Technology, 2023-2024.</li>
-          <li>Selected participant, Croucher Summer Course in Computational Neuroscience, Chinese University of Hong Kong, Jun. 2025.</li>
         </ul>
+      </section>
+
+      <section class="section" id="interests">
+        <h2>Personal Interests</h2>
+        <div class="table-tennis">
+          <p>
+            I've played <strong>table tennis</strong> since I was seven. I especially enjoy competing in
+            <a href="https://kaiqiuwang.cc/home/" target="_blank" rel="noopener noreferrer"><img src="assets/kaiqiu.gif" width="42" height="24" alt="">ChinaTT</a>
+            tournaments with my teammates.
+          </p>
+          <p>
+            I like to loop from both sides, and my backhand is my stronger shot. I use a
+            <a href="https://www.butterfly-global.com/en/" target="_blank" rel="noopener noreferrer"><img src="assets/butterfly.svg" width="25" height="16" alt="">Butterfly</a>
+            FZD ALC blade with inverted rubber on both sides: D09C on my forehand and Z03 on my backhand.
+          </p>
+        </div>
       </section>
 
       <section class="section" id="gallery" data-gallery>
@@ -1566,12 +1846,157 @@
         </div>
       </section>
 
+      <section class="section" id="visitors">
+        <div class="section-heading-row">
+          <h2>Visitor Map</h2>
+          <span class="visitor-period">Last 30 days</span>
+        </div>
+        <div class="visitor-panel">
+          <object type="image/svg+xml" data="assets/footprints.svg?v=visitors" tabindex="-1"
+            aria-label="World map of visitor locations"></object>
+          <div class="visitor-summary">
+            <h3>Visitors by country or region</h3>
+            <p role="status">No visitor data yet.</p>
+            <ol></ol>
+          </div>
+        </div>
+      </section>
+
       <footer>
         <p>Last updated: 2026.</p>
       </footer>
     </div>
   </main>
   <script>
+    (() => {
+      const publications = document.querySelector("#publications");
+      const filters = publications.querySelector(".filters");
+      const entries = publications.querySelectorAll(".publication-card");
+      const counter = publications.querySelector(".work-count");
+      const showCount = count => {
+        counter.textContent = count + (count === 1 ? " work" : " works");
+      };
+      showCount(entries.length);
+      filters.hidden = false;
+      filters.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        const { filter } = button.dataset;
+        for (const option of filters.children) {
+          option.setAttribute("aria-pressed", option === button);
+        }
+
+        let count = 0;
+        for (const entry of entries) {
+          const visible = filter === "all" || entry.dataset.status === filter ||
+            (filter === "first" && entry.querySelector(".author-badge"));
+          entry.hidden = !visible;
+          if (visible) count++;
+        }
+        showCount(count);
+      });
+    })();
+
+    (() => {
+      if (!("IntersectionObserver" in window)) return;
+
+      // Only queue content below the viewport; scrolling back up stays immediate.
+      const observer = new IntersectionObserver((entries) => {
+        let delay = 0;
+        for (const { target, isIntersecting, boundingClientRect } of entries) {
+          if (!isIntersecting) {
+            target.classList.remove("reveal-enter");
+            target.classList.toggle("reveal-pending", boundingClientRect.top >= window.innerHeight);
+          } else if (boundingClientRect.top < 0) {
+            target.classList.remove("reveal-pending");
+          } else if (target.classList.replace("reveal-pending", "reveal-enter") && target.matches("li, article")) {
+            target.style.setProperty("--reveal-delay", delay + "ms");
+            delay = Math.min(delay + 70, 210);
+          }
+        }
+      });
+
+      document.querySelectorAll(
+        ".section > h2, .section > h3, .section > .note, .news-list li, .research-line-figure, " +
+        ".publication-card, .compact-list, .book-entry, .section-heading-row, .gallery-viewport, " +
+        ".experience-list li, .table-tennis, .visitor-panel"
+      ).forEach((element) => observer.observe(element));
+    })();
+
+    (() => {
+      const panel = document.querySelector("#visitors");
+      const map = panel.querySelector("object");
+      const status = panel.querySelector('[role="status"]');
+      const list = panel.querySelector("ol");
+
+      // Only the aggregated public snapshot is loaded here, never an Umami API key.
+      const loadLocations = async () => {
+        const source = "https://raw.githubusercontent.com/REDMAO4869/redmao4869.github.io/visitor-stats/visitors.json";
+        try {
+          const response = await fetch(source, { credentials: "omit", referrerPolicy: "no-referrer" });
+          if (response.status === 404) return;
+          if (!response.ok) throw new Error("Visitor statistics unavailable");
+          const { updated, countries } = await response.json();
+          const date = new Date(updated);
+          const rows = Object.entries(countries)
+            .filter(([code, n]) => /^[A-Z]{2}$/.test(code) && Number.isSafeInteger(n) && n > 0)
+            .sort((a, b) => b[1] - a[1]);
+          const format = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+          panel.querySelector(".visitor-period").textContent = "30 days ending " + format.format(date);
+          if (!rows.length) return;
+
+          const regions = new Intl.DisplayNames(["en"], { type: "region" });
+          const atlas = map.contentDocument;
+          let selected;
+          for (const [code, count] of rows) {
+            const name = regions.of(code);
+            const area = atlas?.getElementById(code);
+            const item = document.createElement("li");
+            const button = document.createElement("button");
+            const value = document.createElement("strong");
+            value.textContent = count.toLocaleString("en");
+            button.type = "button";
+            button.setAttribute("aria-pressed", "false");
+            button.append(name, value);
+            item.append(button);
+            list.append(item);
+
+            const color = `hsl(172 48% ${64 - 35 * Math.sqrt(count / rows[0][1])}%)`;
+            const select = () => {
+              if (selected) {
+                selected.button.setAttribute("aria-pressed", "false");
+                selected.area?.setAttribute("fill", selected.color);
+              }
+              selected = { button, area, color };
+              button.setAttribute("aria-pressed", "true");
+              area?.setAttribute("fill", "#ed7755");
+            };
+            if (area) {
+              area.setAttribute("fill", color);
+              area.style.cursor = "pointer";
+              const title = atlas.createElementNS("http://www.w3.org/2000/svg", "title");
+              title.textContent = name + ": " + value.textContent;
+              area.append(title);
+              area.addEventListener("click", () => {
+                select();
+                list.scrollTop = item.offsetTop - list.firstElementChild.offsetTop;
+              });
+            }
+            button.addEventListener("click", select);
+            button.addEventListener("focus", select);
+            button.addEventListener("mouseenter", select);
+            if (!selected) select();
+          }
+          status.hidden = true;
+        } catch {
+          status.textContent = "Visitor data is temporarily unavailable.";
+        }
+      };
+
+      if (map.contentDocument?.documentElement?.localName === "svg") loadLocations();
+      else map.addEventListener("load", loadLocations, { once: true });
+    })();
+
     (() => {
       const gallery = document.querySelector("[data-gallery]");
       if (!gallery) return;
@@ -1702,7 +2127,6 @@
           brainCamera.position.set(0, 0.05, 5.25);
 
           const brain = new THREE.Group();
-          const aboutSection = document.querySelector("#about");
           brainScene.add(brain);
 
           brainScene.add(new THREE.HemisphereLight(0xffffff, 0x202326, 1.55));
@@ -2060,11 +2484,11 @@
           };
 
           const updateBrainVisibility = () => {
-            const brainIsDocked = window.matchMedia("(min-width: 1800px)").matches;
-            const aboutIsVisible = brainIsDocked || (aboutSection && aboutSection.getBoundingClientRect().bottom > 120);
-            const canvasHasSize = brainCanvas.clientWidth > 0 && brainCanvas.clientHeight > 0;
-            brainIsVisible = brainReady && canvasHasSize && Boolean(aboutIsVisible);
+            const rect = brainCanvas.getBoundingClientRect();
+            const wasVisible = brainIsVisible;
+            brainIsVisible = brainReady && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
             brain.visible = brainIsVisible;
+            if (!wasVisible && brainIsVisible && isPaused()) brainRenderer.render(brainScene, brainCamera);
             if (brainReady) brainCanvas.classList.toggle("brain-model-hidden", !brainIsVisible);
           };
 
