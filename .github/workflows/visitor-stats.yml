@@ -16,13 +16,13 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch 30-day country totals
+      - name: Fetch 30-day GoatCounter country totals
         id: stats
         env:
-          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
         run: |
-          if [[ -z "$UMAMI_API_KEY" ]]; then
-            echo "::notice::Set the UMAMI_API_KEY secret to enable visitor statistics."
+          if [[ -z "$GOATCOUNTER_TOKEN" ]]; then
+            echo "::warning::Set the GOATCOUNTER_TOKEN secret to enable visitor statistics."
             exit 0
           fi
           node scripts/sync-visitors.mjs

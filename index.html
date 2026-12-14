@@ -36,6 +36,16 @@
     }
   </script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="2b5f8657-4826-45c9-9a0d-40c84a0e6112"></script>
+  <script type="module">
+    import { site } from "./scripts/goatcounter.mjs";
+    if (location.hostname === "redmao4869.github.io") {
+      const tracker = document.createElement("script");
+      tracker.dataset.goatcounter = `https://${site}.goatcounter.com/count`;
+      tracker.async = true;
+      tracker.src = "https://gc.zgo.at/count.js";
+      document.head.append(tracker);
+    }
+  </script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -1929,12 +1939,15 @@
       const status = panel.querySelector('[role="status"]');
       const list = panel.querySelector("ol");
 
-      // Only the aggregated public snapshot is loaded here, never an Umami API key.
+      // The API token stays in Actions. Only the public country totals reach the map.
       const loadLocations = async () => {
         const source = "https://raw.githubusercontent.com/REDMAO4869/redmao4869.github.io/visitor-stats/visitors.json";
         try {
           const response = await fetch(source, { credentials: "omit", referrerPolicy: "no-referrer" });
-          if (response.status === 404) return;
+          if (response.status === 404) {
+            status.textContent = "Waiting for the first visitor update.";
+            return;
+          }
           if (!response.ok) throw new Error("Visitor statistics unavailable");
           const { updated, countries } = await response.json();
           const date = new Date(updated);

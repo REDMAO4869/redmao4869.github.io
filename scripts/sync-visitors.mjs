@@ -1,38 +1,46 @@
 import { writeFile } from "node:fs/promises";
+import { site } from "./goatcounter.mjs";
 
-const key = process.env.UMAMI_API_KEY;
-if (!key) throw new Error("Set UMAMI_API_KEY in GitHub Actions secrets first.");
+const token = process.env.GOATCOUNTER_TOKEN;
+if (!token) throw new Error("Set the GOATCOUNTER_TOKEN Actions secret first.");
+if (!/^[a-z0-9][a-z0-9-]*$/.test(site)) throw new Error("Invalid GoatCounter site code.");
 
-const websiteId = "2b5f8657-4826-45c9-9a0d-40c84a0e6112";
-const endpoint = new URL(`https://api.umami.is/v1/websites/${websiteId}/metrics`);
-const endAt = Date.now();
-endpoint.search = new URLSearchParams({
-  type: "country",
-  hostname: "redmao4869.github.io",
-  startAt: endAt - 30 * 86400000,
-  endAt,
-  limit: 300
-});
+const endpoint = new URL(`https://${site}.goatcounter.com/api/v0/stats/locations`);
+// GoatCounter groups locations by calendar day and includes both dates.
+const end = new Date();
+end.setUTCMinutes(0, 0, 0);
+const start = new Date(end);
+start.setUTCDate(start.getUTCDate() - 29);
+endpoint.search = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), limit: 100 });
 
-const response = await fetch(endpoint, {
-  headers: { Authorization: "Bearer " + key, Accept: "application/json" },
-  redirect: "error",
-  signal: AbortSignal.timeout(25000)
-});
-if (!response.ok) throw new Error("Umami request failed: HTTP " + response.status);
-const rows = await response.json();
-if (!Array.isArray(rows)) throw new Error("Unexpected Umami metrics response");
-
-// Publish only country codes and counts. Do not forward raw responses or unknown locations.
 const countries = {};
-for (const { x, y } of rows) {
-  if (x === null || x === "" || x === "unknown") continue;
-  if (typeof x !== "string" || !/^[a-z]{2}$/i.test(x) || !Number.isSafeInteger(y) || y < 0) {
-    throw new Error("Invalid country metric");
+let offset = 0;
+while (true) {
+  endpoint.searchParams.set("offset", offset);
+  const response = await fetch(endpoint, {
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(25000)
+  });
+  if (!response.ok) throw new Error("GoatCounter request failed: HTTP " + response.status);
+  const { stats, more } = await response.json();
+  if (stats === null && more === false && offset === 0) break;
+  if (!Array.isArray(stats) || typeof more !== "boolean" || (more && !stats.length)) {
+    throw new Error("Unexpected GoatCounter location response");
   }
-  const code = x.toUpperCase();
-  if (y && code !== "XX" && code !== "ZZ") countries[code] = y;
+
+  for (const { id, count } of stats) {
+    if (!id || /^(unknown|xx|zz)$/i.test(id)) continue;
+    if (!/^[a-z]{2}$/i.test(id) || !Number.isSafeInteger(count) || count < 0) {
+      throw new Error("Invalid location metric");
+    }
+    if (count) countries[id.toUpperCase()] = count;
+  }
+  if (!more) break;
+  offset += stats.length;
+  if (offset >= 300) throw new Error("Too many location results");
 }
 
-const snapshot = { updated: new Date(endAt).toISOString(), countries };
+// Publish only the aggregate counts once all pages have succeeded.
+const snapshot = { updated: end.toISOString(), countries };
 await writeFile("visitors.json", JSON.stringify(snapshot) + "\n");
