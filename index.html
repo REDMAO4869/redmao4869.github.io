@@ -1044,70 +1044,143 @@
       background: #f5faf9;
     }
 
-    .visitor-period, .visitor-summary {
+    .visitor-period, .visitor-panel [role="status"] {
       color: #536b68;
       font-size: 14px;
     }
 
-    .visitor-panel {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(225px, 29%);
-      gap: 32px;
-      align-items: center;
-    }
-
-    .visitor-panel object {
-      display: block;
-      width: 100%;
+    .visitor-atlas {
+      position: relative;
+      max-width: 940px;
+      margin: 0 auto;
       aspect-ratio: 1000 / 475;
     }
 
-    .visitor-summary {
-      border-left: 1px solid #cfdfdd;
-      padding-left: 24px;
-    }
-
-    .visitor-summary h3 {
-      color: #193e39;
-      font-size: 17px;
-      margin: 0 0 8px;
-    }
-
-    .visitor-summary ol {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      max-height: 258px;
-      overflow-y: auto;
-    }
-
-    .visitor-summary button {
-      display: flex;
+    .visitor-atlas object {
+      display: block;
       width: 100%;
-      align-items: baseline;
-      gap: 12px;
-      justify-content: space-between;
-      text-align: left;
-      font: inherit;
-      color: #265c56;
+      height: 100%;
+    }
+
+    .visitor-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
       background: transparent;
-      border: none;
-      border-bottom: 1px solid #daebe7;
-      padding: 8px 6px;
+      border: 0;
+      border-radius: 50%;
       cursor: pointer;
     }
 
-    .visitor-summary button[aria-pressed="true"] {
-      color: #a43c22;
-      background: #ffede5;
+    .visitor-pin::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #096b66;
+      border: 2px solid white;
+      box-shadow: 0 1px 4px #14393345;
     }
 
-    .visitor-summary button:focus-visible {
+    .visitor-pin[aria-pressed="true"] {
+      z-index: 1;
+    }
+
+    .visitor-pin[aria-pressed="true"]::before {
+      width: 13px;
+      height: 13px;
+      background: #f06438;
+      box-shadow: 0 0 0 6px #ef653637, 0 2px 6px #173e3933;
+    }
+
+    .visitor-label {
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+      max-width: min(260px, 100%);
+      width: max-content;
+      padding: 7px 12px;
+      transform: translateY(calc(-100% - 20px));
+      background: #123f40;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 3px 10px #14393333;
+    }
+
+    .visitor-label::after {
+      content: "";
+      position: absolute;
+      left: clamp(9px, var(--tip), 100% - 9px);
+      bottom: -4px;
+      width: 8px;
+      height: 8px;
+      transform: translateX(-50%) rotate(45deg);
+      background: inherit;
+    }
+
+    .visitor-label.below {
+      transform: translateY(20px);
+    }
+
+    .visitor-label.below::after {
+      top: -4px;
+    }
+
+    .visitor-panel [role="status"] {
+      text-align: center;
+      margin: 16px 0 0;
+    }
+
+    .visitor-regions {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 20px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .visitor-regions:not(:empty) {
+      margin-top: 18px;
+    }
+
+    .visitor-regions button {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font: inherit;
+      font-size: 14px;
+      color: #265c56;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 7px 2px;
+      cursor: pointer;
+    }
+
+    .visitor-regions button[aria-pressed="true"] {
+      color: #a43c22;
+      border-color: #f06438;
+    }
+
+    .visitor-panel button:focus-visible {
       outline: 2px solid #02746d;
       outline-offset: -2px;
     }
 
-    .visitor-summary strong {
+    .visitor-regions strong {
       font-variant-numeric: tabular-nums;
     }
 
@@ -1309,15 +1382,18 @@
     }
 
     @media (max-width: 720px) {
-      .visitor-panel {
-        grid-template-columns: 1fr;
-        gap: 20px;
+      #visitors .section-heading-row {
+        align-items: center;
+        gap: 4px 12px;
       }
 
-      .visitor-summary {
-        padding: 14px 0 0;
-        border: 0;
-        border-top: 1px solid #cfdfdd;
+      .visitor-label {
+        font-size: 13px;
+        padding: 5px 9px;
+      }
+
+      .visitor-period {
+        font-size: 13px;
       }
 
       .book-entry {
@@ -1862,13 +1938,13 @@
           <span class="visitor-period">Last 30 days</span>
         </div>
         <div class="visitor-panel">
-          <object type="image/svg+xml" data="assets/footprints.svg?v=visitors" tabindex="-1"
-            aria-label="World map of visitor locations"></object>
-          <div class="visitor-summary">
-            <h3>Visitors by country or region</h3>
-            <p role="status">No visitor data yet.</p>
-            <ol></ol>
+          <div class="visitor-atlas">
+            <object type="image/svg+xml" data="assets/footprints.svg?v=anchors" tabindex="-1"
+              aria-label="World map of visitors by country or region"></object>
+            <span class="visitor-label" aria-hidden="true" hidden></span>
           </div>
+          <p role="status">Loading visitor data...</p>
+          <ol class="visitor-regions" aria-label="Visitors by country or region"></ol>
         </div>
       </section>
 
@@ -1936,8 +2012,23 @@
     (() => {
       const panel = document.querySelector("#visitors");
       const map = panel.querySelector("object");
+      const frame = panel.querySelector(".visitor-atlas");
+      const label = panel.querySelector(".visitor-label");
       const status = panel.querySelector('[role="status"]');
       const list = panel.querySelector("ol");
+      let activePin;
+
+      // Keep the callout inside the map and its pointer over the selected location.
+      function positionLabel() {
+        if (!activePin) return;
+        const x = activePin.offsetLeft;
+        const y = activePin.offsetTop;
+        const left = Math.max(0, Math.min(x - label.offsetWidth / 2, frame.clientWidth - label.offsetWidth));
+        label.style.left = left + "px";
+        label.style.top = y + "px";
+        label.style.setProperty("--tip", (x - left) + "px");
+        label.classList.toggle("below", y < label.offsetHeight + 20);
+      }
 
       // The API token stays in Actions. Only the public country totals reach the map.
       const loadLocations = async () => {
@@ -1956,50 +2047,76 @@
             .sort((a, b) => b[1] - a[1]);
           const format = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
           panel.querySelector(".visitor-period").textContent = "30 days ending " + format.format(date);
-          if (!rows.length) return;
+          if (!rows.length) {
+            status.textContent = "No visitor data yet.";
+            return;
+          }
 
           const regions = new Intl.DisplayNames(["en"], { type: "region" });
           const atlas = map.contentDocument;
-          let selected;
+          const anchors = JSON.parse(atlas?.getElementById("visitor-anchors")?.textContent || "{}");
+          const viewBox = atlas?.documentElement.viewBox?.baseVal;
+          const showList = rows.length > 1 || !anchors[rows[0][0]] || !viewBox;
           for (const [code, count] of rows) {
             const name = regions.of(code);
+            const total = count.toLocaleString("en");
             const area = atlas?.getElementById(code);
-            const item = document.createElement("li");
-            const button = document.createElement("button");
-            const value = document.createElement("strong");
-            value.textContent = count.toLocaleString("en");
-            button.type = "button";
-            button.setAttribute("aria-pressed", "false");
-            button.append(name, value);
-            item.append(button);
-            list.append(item);
-
-            const color = `hsl(172 48% ${64 - 35 * Math.sqrt(count / rows[0][1])}%)`;
-            const select = () => {
-              if (selected) {
-                selected.button.setAttribute("aria-pressed", "false");
-                selected.area?.setAttribute("fill", selected.color);
+            let pin, button;
+            const select = (event) => {
+              if (pin?.getAttribute("aria-pressed") === "true") return;
+              for (const el of panel.querySelectorAll('[aria-pressed="true"]')) {
+                el.setAttribute("aria-pressed", "false");
               }
-              selected = { button, area, color };
-              button.setAttribute("aria-pressed", "true");
-              area?.setAttribute("fill", "#ed7755");
+              button?.setAttribute("aria-pressed", "true");
+              pin?.setAttribute("aria-pressed", "true");
+              if (button && event?.currentTarget !== button && list.scrollHeight > list.clientHeight) {
+                const top = button.offsetTop;
+                const bottom = top + button.offsetHeight;
+                if (top < list.scrollTop) list.scrollTop = top;
+                else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+              }
+              activePin = pin;
+              label.hidden = !pin;
+              label.textContent = name + " \u00b7 " + total;
+              positionLabel();
+            };
+            const makeButton = () => {
+              const el = document.createElement("button");
+              el.type = "button";
+              el.setAttribute("aria-pressed", "false");
+              el.setAttribute("aria-label", name + ": " + total + (count === 1 ? " visitor" : " visitors"));
+              el.addEventListener("focus", select);
+              return el;
             };
             if (area) {
-              area.setAttribute("fill", color);
+              area.setAttribute("fill", `hsl(172 43% ${65 - 29 * Math.sqrt(count / rows[0][1])}%)`);
               area.style.cursor = "pointer";
-              const title = atlas.createElementNS("http://www.w3.org/2000/svg", "title");
-              title.textContent = name + ": " + value.textContent;
-              area.append(title);
-              area.addEventListener("click", () => {
-                select();
-                list.scrollTop = item.offsetTop - list.firstElementChild.offsetTop;
-              });
             }
-            button.addEventListener("click", select);
-            button.addEventListener("focus", select);
-            button.addEventListener("mouseenter", select);
-            if (!selected) select();
+            if (anchors[code] && viewBox) {
+              const [x, y] = anchors[code];
+              pin = makeButton();
+              if (showList) pin.tabIndex = -1;
+              pin.className = "visitor-pin";
+              pin.style.left = (100 * x / viewBox.width) + "%";
+              pin.style.top = (100 * y / viewBox.height) + "%";
+              frame.append(pin);
+            }
+            if (showList) {
+              const item = document.createElement("li");
+              button = makeButton();
+              const value = document.createElement("strong");
+              value.textContent = total;
+              button.append(name, value);
+              item.append(button);
+              list.append(item);
+            }
+            for (const el of [area, pin, button]) {
+              el?.addEventListener("click", select);
+              el?.addEventListener("mouseenter", select);
+            }
+            if (code === rows[0][0]) select();
           }
+          new ResizeObserver(positionLabel).observe(frame);
           status.hidden = true;
         } catch {
           status.textContent = "Visitor data is temporarily unavailable.";
