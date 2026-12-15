@@ -97,6 +97,10 @@
       scroll-behavior: smooth;
     }
 
+    @media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+      html { cursor: url("assets/paddle-cursor.svg") 4 4, auto; }
+    }
+
     body {
       margin: 0;
       color: var(--ink);
@@ -119,6 +123,148 @@
       width: 100%;
       height: 100%;
     }
+
+    /* Keep the illustrations between the viewport edge and the text column. */
+    .margin-art {
+      --rail: max(50px, (100vw - 1180px) / 2);
+      --bat: min(calc(var(--rail) * .8), 108px, 14vh);
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      user-select: none;
+      opacity: .74;
+    }
+
+    .margin-art svg { display: block; width: 100%; height: 100%; }
+
+    .rally, .circuit-brain, .lob {
+      position: absolute;
+      width: var(--bat);
+    }
+
+    .rally {
+      top: max(84px, 19%);
+      left: calc((var(--rail) - var(--bat)) / 2);
+      aspect-ratio: 5 / 9;
+    }
+
+    .margin-art .bat {
+      position: absolute;
+      bottom: 0;
+      height: auto;
+      aspect-ratio: 1;
+      transform-origin: 18% 86%;
+      animation: bat-tap 2.1s ease-in-out infinite;
+    }
+
+    .rally-ball {
+      position: absolute;
+      left: 39%;
+      bottom: 54%;
+      width: 34%;
+      aspect-ratio: 1;
+      animation: keep-up 2.1s infinite;
+    }
+
+    .margin-art .ball {
+      animation: topspin 3.2s linear infinite;
+    }
+
+    .circuit-brain {
+      top: 39%;
+      right: calc((var(--rail) - var(--bat)) / 2);
+      aspect-ratio: 1;
+      animation: brain-bob 7s ease-in-out infinite alternate;
+    }
+
+    .lob {
+      right: calc(var(--rail) * .52 - var(--bat) * .45);
+      bottom: max(84px, 17%);
+      width: calc(var(--bat) * .9);
+      aspect-ratio: 10 / 11;
+      transform: rotate(-12deg);
+    }
+
+    .lob .ball {
+      position: absolute;
+      width: 38%;
+      height: auto;
+      aspect-ratio: 1;
+      top: -11%;
+      left: 24%;
+      animation-direction: reverse;
+      animation-duration: 4.8s;
+    }
+
+    @keyframes topspin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes keep-up {
+      0%, 100% { transform: translate(30%, -125%); animation-timing-function: ease-in; }
+      50% { transform: translate(0, 0); animation-timing-function: ease-out; }
+    }
+
+    @keyframes bat-tap {
+      0%, 100% { transform: rotate(-5deg); }
+      43% { transform: rotate(5deg); }
+      55% { transform: rotate(-3deg); }
+    }
+
+    @keyframes brain-bob {
+      from { transform: translateY(-5%) rotate(6deg); }
+      to { transform: translateY(6%) rotate(-5deg); }
+    }
+
+    @media (max-width: 860px) {
+      .margin-art {
+        --bat: 30px;
+        inset: 3px 68px auto auto;
+        width: 96px;
+        height: 36px;
+      }
+
+      .rally { inset: 4px auto auto 0; height: var(--bat); }
+      .rally-ball { left: 116%; bottom: 0; width: 50%; }
+      .circuit-brain { top: 2px; right: 0; }
+      .lob { display: none; }
+    }
+
+    @media (max-height: 570px) {
+      .lob { display: none; }
+    }
+
+    .floating-ball {
+      position: fixed;
+      inset: 0 auto auto 0;
+      width: 44px;
+      aspect-ratio: 1;
+      padding: 4px;
+      border-radius: 50%;
+      transform: translate(calc(100vw - 62px), 56vh);
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      transition: opacity .2s;
+    }
+
+    .floating-ball .ball {
+      pointer-events: none;
+      border-radius: 50%;
+      animation-direction: reverse;
+      animation-duration: 4.8s;
+    }
+
+    .floating-ball.over-content:not(:hover, :active) { opacity: .46; }
+    .floating-ball:is(:hover, :active) .ball { background: white; }
+    .floating-ball:active { cursor: grabbing; }
+
+    @media (max-width: 860px) {
+      .margin-art.line-art { width: 60px; }
+      .floating-ball { padding: 7px; }
+    }
+
+    .ambient-motion-paused .margin-art * { animation-play-state: paused; }
 
     .background-motion-button {
       position: fixed;
@@ -488,7 +634,7 @@
       aspect-ratio: 1.16;
       opacity: 1;
       background: transparent;
-      filter: drop-shadow(0 16px 24px rgba(32, 35, 38, 0.22)) drop-shadow(0 0 16px rgba(255, 32, 18, 0.22));
+      filter: drop-shadow(0 16px 24px rgba(32, 35, 38, 0.22)) drop-shadow(0 0 16px rgba(38, 125, 255, 0.22));
       pointer-events: none;
       transition: opacity 260ms ease;
     }
@@ -813,16 +959,15 @@
       width: 40%;
     }
 
-    .research-stages.unavailable .stage-art {
-      display: none;
+    /* Each row shows its own first frame until the canvases have been drawn. */
+    .research-stages:not(.is-rendered) .stage-art {
+      background-image: url("assets/research-first-frame.webp");
+      background-size: 100% 300%;
+      background-repeat: no-repeat;
     }
 
-    .research-stages.unavailable .stage-caption::before {
-      content: "\2192";
-      order: 1;
-    }
-
-    .stage-caption span:last-child { order: 2; }
+    .research-concepts li:nth-child(2) .stage-art { background-position: center; }
+    .research-concepts li:nth-child(3) .stage-art { background-position: bottom; }
 
     @media (max-width: 840px) {
       .research-overview {
@@ -1848,6 +1993,17 @@
     </div>
   </div>
   <header class="topbar">
+    <div class="margin-art" aria-hidden="true">
+      <div class="rally">
+        <svg class="bat"><use href="assets/margin-art.svg#bat"/></svg>
+        <div class="rally-ball"><svg class="ball"><use href="assets/margin-art.svg#ball"/></svg></div>
+      </div>
+      <div class="circuit-brain"><svg><use href="assets/margin-art.svg#brain"/></svg></div>
+      <div class="lob">
+        <svg><use href="assets/margin-art.svg#trail"/></svg>
+        <svg class="ball"><use href="assets/margin-art.svg#ball"/></svg>
+      </div>
+    </div>
     <div class="topbar-inner">
       <a class="site-title" href="#about">Junfeng Xia</a>
       <nav class="nav-links" aria-label="Primary navigation">
@@ -2256,6 +2412,9 @@
                 <img src="assets/gallery/neurips-2026-oral.jpg" alt="Junfeng Xia presenting BrainWorld during a NeurIPS 2026 oral session in Sydney" width="1702" height="1276" loading="lazy" decoding="async">
               </figure>
               <figure class="gallery-tile">
+                <img src="assets/gallery/rocky-coast.webp" alt="Junfeng Xia in a red jacket on a rocky coastline" width="692" height="1020" loading="lazy" decoding="async">
+              </figure>
+              <figure class="gallery-tile">
                 <img src="assets/gallery/miccai-2026-poster.jpg" alt="Junfeng Xia presenting the Brain-DiT poster at MICCAI 2026" width="3258" height="3273" loading="lazy" decoding="async">
               </figure>
               <figure class="gallery-tile">
@@ -2308,6 +2467,18 @@
     </div>
   </main>
   <script>
+    if (new URLSearchParams(location.search).get("art") !== "cute") {
+      const art = document.querySelector(".margin-art");
+      art.classList.add("line-art");
+      art.querySelector(".circuit-brain").remove();
+      const ball = art.querySelector(".lob");
+      ball.replaceChildren(ball.querySelector(".ball"));
+      ball.className = "floating-ball";
+      for (const icon of art.querySelectorAll("use")) {
+        icon.setAttribute("href", icon.getAttribute("href").replace("margin-art.svg", "margin-line.svg"));
+      }
+    }
+
     (() => {
       const publications = document.querySelector("#publications");
       const filters = publications.querySelector(".filters");
@@ -2476,7 +2647,7 @@
       updateMotion();
     })();
   </script>
-  <script type="module">
+  <script type="module" async>
     (() => {
       const canvas = document.querySelector("#neural-background");
       const brainCanvas = document.querySelector("#brain-model-canvas");
@@ -2494,6 +2665,7 @@
       let pageHidden = document.hidden;
       let animationFrame = 0;
       let renderStatic;
+      let pauseBall;
 
       const disableBrain = () => { brainCanvas.hidden = true; };
 
@@ -2515,6 +2687,7 @@
         toggle.setAttribute("aria-label", paused ? "Play background animation" : "Pause background animation");
         toggle.title = paused ? "Play background animation" : "Pause background animation";
         document.documentElement.classList.toggle("ambient-motion-paused", paused);
+        pauseBall?.(paused);
         if (paused && mascot) {
           mascot.style.setProperty("--mascot-shift-x", "0px");
           mascot.style.setProperty("--mascot-shift-y", "0px");
@@ -2523,6 +2696,13 @@
       };
 
       updateButton();
+      const ball = document.querySelector(".floating-ball");
+      if (ball) {
+        import("./scripts/floating-ball.mjs").then(({ mountBall }) => {
+          pauseBall = mountBall(ball);
+          pauseBall(isPaused());
+        });
+      }
       updateMascotLayout();
       window.requestAnimationFrame(updateMascotLayout);
       window.addEventListener("load", updateMascotLayout, { once: true });
@@ -2545,28 +2725,43 @@
         updateButton();
       });
 
-      // The research illustrations load independently of the large homepage mesh.
+      // Prepare the first frame before entry, but only animate in the viewport.
       let stages;
       let stagesVisible = false;
       let stageObserver;
-      let stagesStarted = false;
-      function showStages(visible) {
-        stagesVisible = visible;
-        if (stagesStarted || !visible) return;
-        stagesStarted = true;
-        import("./scripts/research-stages.mjs")
-          .then(({ mountStages }) => mountStages(research))
-          .then(view => { stages = view; })
-          .catch(() => research.classList.add("unavailable"));
+      let warmupObserver;
+      async function prepareStages() {
+        const image = new Image();
+        image.src = "assets/research-concepts.webp";
+        try {
+          const [{ mountStages }] = await Promise.all([
+            import("./scripts/research-stages.mjs"),
+            image.decode()
+          ]);
+          stages = await mountStages(research, image);
+          research.classList.add("is-rendered");
+        } catch (error) {
+          console.warn("Keeping the research illustrations on their first frame.", error);
+        }
       }
       if ("IntersectionObserver" in window) {
-        stageObserver = new IntersectionObserver(([entry]) => showStages(entry.isIntersecting));
+        warmupObserver = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          warmupObserver.disconnect();
+          prepareStages();
+        }, { rootMargin: "1000px 0px" });
+        warmupObserver.observe(research);
+        stageObserver = new IntersectionObserver(([entry]) => {
+          stagesVisible = entry.isIntersecting;
+        });
         stageObserver.observe(research);
       } else {
-        showStages(true);
+        stagesVisible = true;
+        prepareStages();
       }
       window.addEventListener("pagehide", event => {
         if (event.persisted) return;
+        warmupObserver?.disconnect();
         stageObserver?.disconnect();
         stages?.dispose();
       });
@@ -2610,17 +2805,17 @@
           const brain = new THREE.Group();
           brainScene.add(brain);
 
-          brainScene.add(new THREE.HemisphereLight(0xffffff, 0x202326, 1.55));
+          brainScene.add(new THREE.HemisphereLight(0xffffff, 0x94c5df, 1.55));
           const brainKeyLight = new THREE.DirectionalLight(0xffffff, 3.1);
           brainKeyLight.position.set(3.2, 4.3, 5.4);
           brainScene.add(brainKeyLight);
           const brainRimLight = new THREE.DirectionalLight(0xd9dde0, 1.7);
           brainRimLight.position.set(-4.2, 1.2, -3.2);
           brainScene.add(brainRimLight);
-          const brainSignalLight = new THREE.PointLight(0xff1708, 2.7, 8);
+          const brainSignalLight = new THREE.PointLight(0x217bff, 2.7, 8);
           brainSignalLight.position.set(1.7, 0.4, 2.5);
           brainScene.add(brainSignalLight);
-          const brainSignalLightBack = new THREE.PointLight(0xff2a12, 1.8, 7);
+          const brainSignalLightBack = new THREE.PointLight(0x32a4ff, 1.8, 7);
           brainSignalLightBack.position.set(-1.8, -0.35, -2.2);
           brainScene.add(brainSignalLightBack);
 
@@ -2655,9 +2850,9 @@
               const isCerebellum = meshName.includes("cerebell");
               const isBrainstem = meshName.includes("pons") || meshName.includes("medulla") || meshName.includes("stem");
               const material = new THREE.MeshStandardMaterial({
-                color: isCerebellum ? 0x484c50 : isBrainstem ? 0x55595d : 0x74797e,
-                emissive: 0x090a0b,
-                emissiveIntensity: 0.08,
+                color: isCerebellum ? 0x93bed3 : isBrainstem ? 0x9bc6dc : 0xb1ddf2,
+                emissive: 0x81bcd3,
+                emissiveIntensity: 0.15,
                 roughness: 0.54,
                 metalness: 0.08
               });
@@ -2685,9 +2880,9 @@
                       float activityA = 0.5 + 0.5 * sin(brainTime * 1.45 + vBrainPosition.x * 0.052 - vBrainPosition.y * 0.031);
                       float activityB = 0.5 + 0.5 * sin(brainTime * 1.08 - vBrainPosition.z * 0.061 + vBrainPosition.y * 0.024);
                       float travelingSignal = smoothstep(0.34, 0.92, activityA * activityB);
-                      float redSignal = sulcus * (0.025 + travelingSignal * 1.42);
-                      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.025, 0.012), clamp(redSignal * 0.54, 0.0, 0.76));
-                      totalEmissiveRadiance += vec3(1.0, 0.012, 0.002) * redSignal * 4.6;`
+                      float signalStrength = sulcus * travelingSignal * 1.42;
+                      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.09, 0.42), clamp(signalStrength * 0.54, 0.0, 0.76));
+                      totalEmissiveRadiance += vec3(0.005, 0.18, 1.0) * signalStrength * 4.6;`
                     );
                   material.userData.shader = shader;
                 };
@@ -2766,7 +2961,7 @@
                 void main() {
                   float distanceFromCenter = length(gl_PointCoord - vec2(0.5));
                   float alpha = smoothstep(0.5, 0.08, distanceFromCenter) * (0.24 + 0.76 * vPulse);
-                  gl_FragColor = vec4(1.0, 0.018, 0.004, alpha);
+                  gl_FragColor = vec4(0.03, 0.42, 1.0, alpha);
                 }
               `,
               transparent: true,
@@ -2796,7 +2991,7 @@
                 void main() {
                   float distanceFromCenter = length(gl_PointCoord - vec2(0.5));
                   float halo = exp(-distanceFromCenter * distanceFromCenter * 10.0);
-                  gl_FragColor = vec4(1.0, 0.015, 0.0, halo * (0.018 + 0.16 * vPulse));
+                  gl_FragColor = vec4(0.0, 0.31, 1.0, halo * (0.018 + 0.16 * vPulse));
                 }
               `,
               transparent: true,
@@ -2825,7 +3020,7 @@
                 varying float vPulse;
 
                 void main() {
-                  gl_FragColor = vec4(1.0, 0.018, 0.002, 0.1 + 0.88 * vPulse);
+                  gl_FragColor = vec4(0.02, 0.36, 1.0, 0.1 + 0.88 * vPulse);
                 }
               `,
               transparent: true,
@@ -2840,9 +3035,9 @@
             const hotspotContext = hotspotCanvas.getContext("2d");
             const hotspotGradient = hotspotContext.createRadialGradient(48, 48, 2, 48, 48, 46);
             hotspotGradient.addColorStop(0, "rgba(255,255,255,1)");
-            hotspotGradient.addColorStop(0.12, "rgba(255,66,36,0.95)");
-            hotspotGradient.addColorStop(0.42, "rgba(255,22,8,0.42)");
-            hotspotGradient.addColorStop(1, "rgba(255,0,0,0)");
+            hotspotGradient.addColorStop(0.12, "rgba(78,184,255,0.95)");
+            hotspotGradient.addColorStop(0.42, "rgba(29,112,255,0.42)");
+            hotspotGradient.addColorStop(1, "rgba(0,73,255,0)");
             hotspotContext.fillStyle = hotspotGradient;
             hotspotContext.fillRect(0, 0, 96, 96);
             const hotspotTexture = new THREE.CanvasTexture(hotspotCanvas);
@@ -2857,7 +3052,7 @@
             hotspotPositions.forEach(([x, y, z, baseScale], index) => {
               const hotspotMaterial = new THREE.SpriteMaterial({
                 map: hotspotTexture,
-                color: 0xff1a08,
+                color: 0x289aff,
                 transparent: true,
                 opacity: 0.34,
                 depthWrite: false,

@@ -257,10 +257,7 @@ function wavefronts(ctx, t) {
 
 const connectors = [convergence, mapping, wavefronts];
 
-export async function mountStages(root) {
-  const image = new Image();
-  image.src = new URL("../assets/research-concepts.webp", import.meta.url).href;
-  await image.decode();
+export function mountStages(root, image) {
   const artwork = new THREE.Texture(image);
   artwork.needsUpdate = true;
   const surface = document.createElement("canvas");
