@@ -8,7 +8,7 @@ if (!/^[a-z0-9][a-z0-9-]*$/.test(site)) throw new Error("Invalid GoatCounter sit
 const endpoint = new URL(`https://${site}.goatcounter.com/api/v0/stats/locations`);
 // GoatCounter groups locations by calendar day and includes both dates.
 const end = new Date();
-end.setUTCMinutes(0, 0, 0);
+end.setUTCSeconds(0, 0);
 const start = new Date(end);
 start.setUTCDate(start.getUTCDate() - 29);
 endpoint.search = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), limit: 100 });

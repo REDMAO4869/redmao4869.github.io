@@ -12,6 +12,6 @@ The map uses [GoatCounter](https://redmao4869.goatcounter.com/) only. The public
 
 1. Verify the GoatCounter account email. In the username menu, open [API](https://www.goatcounter.com/help/api) and create a token with **Read statistics** only.
 2. Add it to [GitHub Actions secrets](https://github.com/REDMAO4869/redmao4869.github.io/settings/secrets/actions/new) as `GOATCOUNTER_TOKEN`. Never put it in the HTML or commit it.
-3. After the workflow is on the default branch, run **Actions > Update visitor map > Run workflow** once, or wait for the daily run at 02:17 UTC.
+3. After the workflow is on the default branch, run **Actions > Update visitor map > Run workflow** once, or wait for the next scheduled run at 17 or 47 minutes past each hour (UTC).
 
 The workflow publishes a rolling 30-day country/region visitor count and a UTC timestamp in `visitors.json` on the separate `visitor-stats` branch. No IPs or session records are published. Missing credentials skip the update; a failed fetch leaves the last published snapshot in place.
