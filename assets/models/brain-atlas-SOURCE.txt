@@ -7,3 +7,7 @@ Dataset DOI: https://doi.org/10.18112/openneuro.ds006128.v1.0.11
 Dataset license: CC0 1.0 Universal
 Transformations: MRI-derived FreeSurfer pial surfaces and selected aseg structures were reoriented, cleaned, decimated, annotated, and packaged as GLB. Exact transforms, source checksums, mesh counts, and generated-asset checksum are recorded in brain-atlas.provenance.json.
 Downloaded: 2026-10-26
+
+Homepage variant: brain-display.glb (glTF-Transform 4.5.1, same CC0 data).
+Retains only cerebellum, brain-stem and unified-cortex, with the original
+indices, POSITION and _CURVATURE. The page recomputes normals at load time.

@@ -35,6 +35,10 @@
       }
     }
   </script>
+  <link rel="preload" href="assets/models/brain-display.glb" as="fetch" crossorigin fetchpriority="high">
+  <link rel="modulepreload" href="assets/vendor/three-0.160.1/three.module.min.js">
+  <link rel="modulepreload" href="assets/vendor/three-0.160.1/loaders/GLTFLoader.js">
+  <link rel="modulepreload" href="assets/vendor/three-0.160.1/utils/BufferGeometryUtils.js">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="2b5f8657-4826-45c9-9a0d-40c84a0e6112"></script>
   <script type="module">
     import { site } from "./scripts/goatcounter.mjs";
@@ -493,8 +497,12 @@
       opacity: 0;
     }
 
-    .intro-brain.brain-model-fallback {
-      background: transparent url("assets/medical-brain-red.webp?v=20261026") center / 84% auto no-repeat;
+    .intro-brain[hidden] {
+      display: none;
+    }
+
+    .profile:has(.intro-brain[hidden]) {
+      grid-template-columns: 19% minmax(0, 1fr);
     }
 
     .intro h2 {
@@ -1481,6 +1489,10 @@
         text-align: center;
       }
 
+      .profile:has(.intro-brain[hidden]) {
+        grid-template-columns: 1fr;
+      }
+
       .profile-info {
         grid-area: 2 / 1 / 3 / -1;
       }
@@ -1628,7 +1640,7 @@
               <li>Brain Foundation Model</li>
             </ul>
           </div>
-          <canvas class="intro-brain brain-model-fallback" id="brain-model-canvas" aria-hidden="true"></canvas>
+          <canvas class="intro-brain brain-model-hidden" id="brain-model-canvas" aria-hidden="true"></canvas>
         </div>
         <div class="about-heading">
           <h2>About</h2>
@@ -1799,7 +1811,7 @@
                 <span class="author-badge">Co-first author</span>
               </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2512.21881">SLIM-Brain: A Data- and Training-Efficient Foundation Model for fMRI Data Analysis</a></p>
-              <p class="publication-authors">Mo Wang*, <strong class="author-me">Junfeng Xia*</strong>, Wenhao Ye, Enyu Liu, Kaining Peng, Jianfeng Feng, Quanying Liu, and Hongkai Wen.</p>
+              <p class="publication-authors">Mo Wang*, <strong class="author-me">Junfeng Xia*</strong>, &hellip;, Hongkai Wen.</p>
               <p class="publication-venue"><strong>arXiv:2512.21881</strong>, 2025.<a class="publication-code-link" href="https://github.com/OneMore1/SLIM-Brain2026" target="_blank" rel="noopener noreferrer" aria-label="SLIM-Brain GitHub repository">GitHub</a></p>
             </div>
           </article>
@@ -1827,7 +1839,7 @@
                 <span class="author-badge">Co-first author</span>
               </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2407.00033">Uncovering Cognitive Taskonomy through Transfer Learning in Masked Autoencoder-based fMRI Reconstruction</a></p>
-              <p class="publication-authors">Youzhi Qu*, <strong class="author-me">Junfeng Xia*</strong>, Xinyao Jian, Wendu Li, Kaining Peng, Zhichao Liang, Haiyan Wu, and Quanying Liu.</p>
+              <p class="publication-authors">Youzhi Qu*, <strong class="author-me">Junfeng Xia*</strong>, &hellip;, Quanying Liu.</p>
               <p class="publication-venue"><strong>HBAI,IJCAI(Oral)</strong>, 2024.</p>
             </div>
           </article>
@@ -1840,7 +1852,7 @@
                 <span class="publication-badge">ICML 2026</span>
               </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2601.23090">Omni-fMRI: A Universal Atlas-Free fMRI Foundation Model</a></p>
-              <p class="publication-authors">Mo Wang*, Wenhao Ye*, <strong class="author-me">Junfeng Xia</strong>, Junxiang Zhang, Xuanye Pan, Minghao Xu, Haotian Deng, Hongkai Wen, and Quanying Liu.</p>
+              <p class="publication-authors">Mo Wang*, Wenhao Ye*, <strong class="author-me">Junfeng Xia</strong>, &hellip;, Quanying Liu.</p>
               <p class="publication-venue"><strong>ICML</strong>, 2026.<a class="publication-code-link" href="https://github.com/OneMore1/Omni-fMRI" target="_blank" rel="noopener noreferrer" aria-label="Omni-fMRI GitHub repository">GitHub</a></p>
             </div>
           </article>
@@ -1892,7 +1904,7 @@
                 <span class="publication-badge">Advanced Materials 2025</span>
               </div>
               <p class="publication-title"><a href="https://doi.org/10.1002/adma.202419013">Ephaptic Coupling in Ultralow-Power Ion-Gel Nanofiber Artificial Synapses for Enhanced Working Memory</a></p>
-              <p class="publication-authors">Yuanxia Chen, <strong class="author-me">Junfeng Xia</strong>, Youzhi Qu, Hongjie Zhang, Tingting Mei, Xinyi Zhu, Guoheng Xu, Dongyang Li, Li Wang, Quanying Liu, and Kai Xiao.</p>
+              <p class="publication-authors">Yuanxia Chen, <strong class="author-me">Junfeng Xia</strong>, &hellip;, Kai Xiao.</p>
               <p class="publication-venue"><strong>Advanced Materials</strong>, 37(16), 2419013, 2025.</p>
             </div>
           </article>
@@ -1905,7 +1917,7 @@
                 <span class="publication-badge">CAC 2024</span>
               </div>
               <p class="publication-title"><a href="https://ieeexplore.ieee.org/document/10865371/">A Genetic Algorithms for Optimizing Structural Brain Network Across Cognitive Tasks</a></p>
-              <p class="publication-authors">Youzhi Qu*, Wendu Li*, <strong class="author-me">Junfeng Xia</strong>, Jiahao Tang, Kaining Peng, Zhichao Liang, Haiyan Wu, and Quanying Liu.</p>
+              <p class="publication-authors">Youzhi Qu*, Wendu Li*, <strong class="author-me">Junfeng Xia</strong>, &hellip;, Quanying Liu.</p>
               <p class="publication-venue"><strong>China Automation Congress</strong>, 5210-5215, 2024.</p>
             </div>
           </article>
@@ -2256,9 +2268,8 @@
       let animationFrame = 0;
       let renderStatic;
 
-      const showBrainFallback = () => {
-        brainCanvas.classList.remove("brain-model-hidden");
-        brainCanvas.classList.add("brain-model-fallback");
+      const disableBrain = () => {
+        brainCanvas.hidden = true;
       };
 
       const updateMascotLayout = () => {
@@ -2371,7 +2382,7 @@
           const brainSignalHotspots = [];
 
           const gltfLoader = new GLTFLoader();
-          gltfLoader.load("assets/models/brain-atlas.glb?v=20261026", (gltf) => {
+          gltfLoader.load("assets/models/brain-display.glb", (gltf) => {
             const model = gltf.scene;
             const modelBox = new THREE.Box3().setFromObject(model);
             const modelSize = modelBox.getSize(new THREE.Vector3());
@@ -2385,16 +2396,9 @@
             brain.add(modelHolder);
 
             const brainMeshes = [];
-            const visibleMeshNames = new Set(["unified-cortex", "cerebellum", "brain-stem"]);
             model.traverse((child) => {
               if (!child.isMesh) return;
               const meshName = child.name.toLowerCase();
-              if (!visibleMeshNames.has(meshName)) {
-                child.visible = false;
-                return;
-              }
-
-              child.visible = true;
               child.geometry.computeVertexNormals();
               const isCerebellum = meshName.includes("cerebell");
               const isBrainstem = meshName.includes("pons") || meshName.includes("medulla") || meshName.includes("stem");
@@ -2617,10 +2621,11 @@
               brainSignalHotspots.push(hotspot);
             });
 
+            brain.rotation.set(-0.06, -0.7, 0);
             brainReady = true;
             brainLoadedAt = performance.now() / 1000;
             resize();
-          }, undefined, showBrainFallback);
+          }, undefined, disableBrain);
 
           const neuronCount = 92;
           const neuronPositions = new Float32Array(neuronCount * 3);
@@ -2692,16 +2697,14 @@
             }
             updateBrainVisibility();
             renderer.render(scene, camera);
-            if (brainReady && !brainRenderer.getContext().isContextLost()) {
-              if (brainIsVisible) brainRenderer.render(brainScene, brainCamera);
-              brainCanvas.classList.remove("brain-model-fallback");
-            }
+            if (brainIsVisible) brainRenderer.render(brainScene, brainCamera);
           };
 
           const updateBrainVisibility = () => {
             const rect = brainCanvas.getBoundingClientRect();
             const wasVisible = brainIsVisible;
-            brainIsVisible = brainReady && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+            brainIsVisible = brainReady && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight
+              && !brainRenderer.getContext().isContextLost();
             brain.visible = brainIsVisible;
             if (!wasVisible && brainIsVisible && isPaused()) brainRenderer.render(brainScene, brainCamera);
             if (brainReady) brainCanvas.classList.toggle("brain-model-hidden", !brainIsVisible);
@@ -2790,7 +2793,7 @@
             if (brainReady && brainIsVisible) brainRenderer.render(brainScene, brainCamera);
           };
 
-          brainCanvas.addEventListener("webglcontextlost", showBrainFallback);
+          brainCanvas.addEventListener("webglcontextlost", updateBrainVisibility);
           brainCanvas.addEventListener("webglcontextrestored", resize);
           window.addEventListener("pageshow", (event) => {
             if (event.persisted) resize();
@@ -2816,7 +2819,7 @@
         })
         .catch(() => {
           stage.classList.add("is-static");
-          showBrainFallback();
+          disableBrain();
         });
     })();
   </script>
