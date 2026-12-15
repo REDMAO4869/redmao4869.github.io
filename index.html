@@ -732,8 +732,107 @@
       font-weight: 700;
     }
 
+    #research-line {
+      background: #fff;
+    }
+
+    .research-overview {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(270px, 31%);
+      gap: 3%;
+      align-items: center;
+      margin-top: 18px;
+    }
+
     .research-line-figure {
-      margin: 18px 0 0;
+      margin: 0;
+    }
+
+    .research-stages {
+      position: relative;
+      width: 100%;
+      max-width: 370px;
+      justify-self: center;
+    }
+
+    .research-stages > canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .research-concepts {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 20px;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .research-concepts h3 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      color: #087d78;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .research-concepts h3::before,
+    .research-concepts h3::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: currentColor;
+      opacity: 0.22;
+    }
+
+    .research-concepts li:nth-child(2) h3 { color: #245d9b; }
+    .research-concepts li:nth-child(3) h3 { color: #75418c; }
+
+    .stage-art {
+      display: block;
+      width: 100%;
+      aspect-ratio: 340 / 112;
+      height: auto;
+    }
+
+    .stage-caption {
+      display: flex;
+      justify-content: space-between;
+      color: #44505c;
+      font-size: 14px;
+    }
+
+    .stage-caption span {
+      width: 40%;
+    }
+
+    .research-stages.unavailable .stage-art {
+      display: none;
+    }
+
+    .research-stages.unavailable .stage-caption::before {
+      content: "\2192";
+      order: 1;
+    }
+
+    .stage-caption span:last-child { order: 2; }
+
+    @media (max-width: 840px) {
+      .research-overview {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+
+      .research-stages {
+        grid-row: 1;
+      }
     }
 
     .research-line-figure a {
@@ -811,7 +910,34 @@
       margin: 0;
     }
 
-    .publication-figure img {
+    .publication-preview {
+      position: relative;
+      display: block;
+      width: 100%;
+      border: 0;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .publication-preview:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .publication-preview video {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      opacity: 0;
+    }
+
+    .publication-preview[aria-pressed="true"] video {
+      opacity: 1;
+    }
+
+    .publication-figure img,
+    .publication-preview video {
       display: block;
       width: 100%;
       aspect-ratio: 16 / 10;
@@ -1066,36 +1192,76 @@
       background: #f5faf9;
     }
 
-    .visitor-period, .visitor-panel [role="status"] {
-      color: #536b68;
+    .visitor-period, .visitor-panel [role="status"], .visitor-updated {
+      color: #506a69;
       font-size: 14px;
+    }
+
+    .visitor-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 4%;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .visitor-panel.list-only {
+      grid-template-columns: 1fr;
+      max-width: 500px;
     }
 
     .visitor-atlas {
       position: relative;
-      max-width: 940px;
-      margin: 0 auto;
-      aspect-ratio: 1000 / 475;
+      width: 100%;
+      max-width: 450px;
+      justify-self: center;
+      aspect-ratio: 1;
+      user-select: none;
     }
 
-    .visitor-atlas object {
+    .visitor-atlas canvas {
       display: block;
       width: 100%;
       height: 100%;
+      filter: drop-shadow(0 14px 15px #175c6424);
+      cursor: grab;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    .visitor-atlas canvas:active {
+      cursor: grabbing;
+    }
+
+    .visitor-atlas.flat {
+      aspect-ratio: 2;
+      max-width: none;
+    }
+
+    .visitor-atlas.flat canvas {
+      filter: none;
+      cursor: default;
+      touch-action: auto;
     }
 
     .visitor-pin {
       position: absolute;
-      transform: translate(-50%, -50%);
+      top: 0;
+      left: 0;
       display: grid;
       place-items: center;
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
+      margin: -14px;
       padding: 0;
       background: transparent;
       border: 0;
       border-radius: 50%;
       cursor: pointer;
+    }
+
+    .visitor-pin[hidden] {
+      display: none;
     }
 
     .visitor-pin::before {
@@ -1121,12 +1287,13 @@
 
     .visitor-label {
       position: absolute;
+      top: 0;
+      left: 0;
       z-index: 2;
       pointer-events: none;
-      max-width: min(260px, 100%);
+      max-width: min(245px, 90%);
       width: max-content;
       padding: 7px 12px;
-      transform: translateY(calc(-100% - 20px));
       background: #123f40;
       color: #fff;
       border-radius: 6px;
@@ -1148,53 +1315,103 @@
       background: inherit;
     }
 
-    .visitor-label.below {
-      transform: translateY(20px);
-    }
-
     .visitor-label.below::after {
       top: -4px;
     }
 
-    .visitor-panel [role="status"] {
-      text-align: center;
-      margin: 16px 0 0;
+    .visitor-summary {
+      padding-right: 8%;
+    }
+
+    .visitor-summary p {
+      margin: 0;
+    }
+
+    .visitor-totals {
+      display: flex;
+      gap: 14%;
+      margin: 0 0 20px;
+      color: #446762;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .visitor-totals[hidden] {
+      display: none;
+    }
+
+    .visitor-totals div {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    .visitor-totals dd {
+      margin: 0;
+      color: #144744;
+      font-size: 34px;
+      font-weight: 700;
     }
 
     .visitor-regions {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0 20px;
       list-style: none;
       padding: 0;
       margin: 0;
-      max-height: 120px;
-      overflow-y: auto;
-    }
-
-    .visitor-regions:not(:empty) {
-      margin-top: 18px;
+      max-height: calc(4lh + 120px);
+      overflow: auto;
+      scrollbar-width: thin;
     }
 
     .visitor-regions button {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px 12px;
+      align-items: center;
+      width: 100%;
+      text-align: left;
       font: inherit;
-      font-size: 14px;
-      color: #265c56;
-      background: transparent;
+      color: #234e4c;
+      background: none;
       border: none;
-      border-bottom: 2px solid transparent;
-      padding: 7px 2px;
+      padding: 9px 2px;
       cursor: pointer;
     }
 
-    .visitor-regions button[aria-pressed="true"] {
+    .visitor-regions button::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #178b84;
+    }
+
+    .visitor-regions button[aria-pressed="true"]::before {
+      background: #eb6337;
+    }
+
+    .visitor-regions button:is(:hover, [aria-pressed="true"]) {
       color: #a43c22;
-      border-color: #f06438;
+    }
+
+    .visitor-regions button::after {
+      content: "";
+      grid-column: 1 / -1;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, #28978d var(--share), #deeeeb var(--share));
+    }
+
+    .visitor-regions button[aria-pressed="true"]::after {
+      background: linear-gradient(to right, #ef734b var(--share), #deeeeb var(--share));
+    }
+
+    .visitor-regions strong {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .visitor-updated {
+      display: block;
+      margin-top: 18px;
+      font-size: 13px;
     }
 
     .visitor-panel button:focus-visible {
@@ -1202,8 +1419,37 @@
       outline-offset: -2px;
     }
 
-    .visitor-regions strong {
-      font-variant-numeric: tabular-nums;
+    @media (max-width: 720px) {
+      .visitor-panel {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .visitor-atlas, .visitor-summary {
+        width: 100%;
+        max-width: 380px;
+        justify-self: center;
+      }
+
+      .visitor-summary {
+        padding: 0;
+      }
+
+      .visitor-totals {
+        justify-content: space-around;
+        gap: 10px;
+        text-align: center;
+        margin-bottom: 8px;
+      }
+
+      .visitor-totals dd {
+        font-size: 28px;
+      }
+
+      .visitor-updated {
+        text-align: center;
+        margin-top: 10px;
+      }
     }
 
     .gallery-controls {
@@ -1723,11 +1969,32 @@
 
       <section class="section" id="research-line">
         <h2>Research Line</h2>
-        <figure class="research-line-figure">
-          <a href="assets/research-line.png?v=20261215-14" target="_blank" rel="noopener noreferrer" title="Open the full-size research roadmap">
-            <img src="assets/research-line.png?v=20261215-14" width="2323" height="1779" alt="Brain modeling with ROI, voxel and multimodal data; understanding the human brain and brain-AI relations; and future digital twin control" loading="lazy">
-          </a>
-        </figure>
+        <div class="research-overview">
+          <figure class="research-line-figure">
+            <a href="assets/research-line.png?v=20261215-14" target="_blank" rel="noopener noreferrer" title="Open the full-size research roadmap">
+              <img src="assets/research-line.png?v=20261215-14" width="2323" height="1779" alt="Brain modeling with ROI, voxel and multimodal data; understanding the human brain and brain-AI relations; and future digital twin control" loading="lazy">
+            </a>
+          </figure>
+          <div class="research-stages">
+            <ol class="research-concepts" aria-label="Research stages">
+              <li>
+                <h3>Modeling</h3>
+                <canvas class="stage-art" width="340" height="112" aria-hidden="true"></canvas>
+                <div class="stage-caption"><span>Brain signals</span><span>Neural network</span></div>
+              </li>
+              <li>
+                <h3>Understanding</h3>
+                <canvas class="stage-art" width="340" height="112" aria-hidden="true"></canvas>
+                <div class="stage-caption"><span>Feature space</span><span>Brain atlas</span></div>
+              </li>
+              <li>
+                <h3>Controlling</h3>
+                <canvas class="stage-art" width="340" height="112" aria-hidden="true"></canvas>
+                <div class="stage-caption"><span>Pulse trains</span><span>Targeted TMS</span></div>
+              </li>
+            </ol>
+          </div>
+        </div>
       </section>
 
       <section class="section" id="publications">
@@ -1747,7 +2014,9 @@
         <div class="publication-cards">
           <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <img src="assets/publications/brain-dit.png?v=20260921-cover" alt="Brain-DiT framework overview" loading="lazy">
+              <button class="publication-preview" type="button" data-preview="assets/animations/brain-dit-preview.mp4" aria-label="Brain-DiT animation preview" aria-pressed="false">
+                <img src="assets/publications/brain-dit.png?v=20260921-cover" alt="Brain-DiT framework overview" loading="lazy">
+              </button>
             </figure>
             <div class="publication-entry">
               <div class="publication-tags">
@@ -1761,7 +2030,9 @@
           </article>
           <article class="publication-card" data-status="accepted">
             <figure class="publication-figure">
-              <img src="assets/publications/brainworld.png" alt="BrainWorld framework overview" loading="lazy">
+              <button class="publication-preview" type="button" data-preview="assets/animations/brainworld-preview.mp4" aria-label="BrainWorld animation preview" aria-pressed="false">
+                <img src="assets/publications/brainworld.png" alt="BrainWorld framework overview" loading="lazy">
+              </button>
             </figure>
             <div class="publication-entry">
               <div class="publication-tags">
@@ -1775,7 +2046,9 @@
           </article>
           <article class="publication-card" data-status="preprint">
             <figure class="publication-figure">
-              <img src="assets/publications/brainsaber.png" alt="BrainSaber information decomposition framework for functional brain atlas construction" loading="lazy">
+              <button class="publication-preview" type="button" data-preview="assets/animations/brainsaber-preview.mp4" aria-label="BrainSaber animation preview" aria-pressed="false">
+                <img src="assets/publications/brainsaber.png" alt="BrainSaber information decomposition framework for functional brain atlas construction" loading="lazy">
+              </button>
             </figure>
             <div class="publication-entry">
               <div class="publication-tags">
@@ -1983,9 +2256,6 @@
                 <img src="assets/gallery/neurips-2026-oral.jpg" alt="Junfeng Xia presenting BrainWorld during a NeurIPS 2026 oral session in Sydney" width="1702" height="1276" loading="lazy" decoding="async">
               </figure>
               <figure class="gallery-tile">
-                <img src="assets/gallery/sydney-harbour-bridge.jpg" alt="Junfeng Xia at Sydney Harbour Bridge" width="1920" height="2558" loading="lazy" decoding="async">
-              </figure>
-              <figure class="gallery-tile">
                 <img src="assets/gallery/miccai-2026-poster.jpg" alt="Junfeng Xia presenting the Brain-DiT poster at MICCAI 2026" width="3258" height="3273" loading="lazy" decoding="async">
               </figure>
               <figure class="gallery-tile">
@@ -2013,17 +2283,22 @@
 
       <section class="section" id="visitors">
         <div class="section-heading-row">
-          <h2>Visitor Map</h2>
+          <h2>Visitor Globe</h2>
           <span class="visitor-period">Last 30 days</span>
         </div>
         <div class="visitor-panel">
           <div class="visitor-atlas">
-            <object type="image/svg+xml" data="assets/footprints.svg?v=anchors" tabindex="-1"
-              aria-label="World map of visitors by country or region"></object>
             <span class="visitor-label" aria-hidden="true" hidden></span>
           </div>
-          <p role="status">Loading visitor data...</p>
-          <ol class="visitor-regions" aria-label="Visitors by country or region"></ol>
+          <div class="visitor-summary">
+            <p role="status">Loading visitor data...</p>
+            <dl class="visitor-totals" hidden>
+              <div><dt>Visitors</dt><dd></dd></div>
+              <div><dt>Countries / regions</dt><dd></dd></div>
+            </dl>
+            <ol class="visitor-regions" aria-label="Visitors by country or region"></ol>
+            <time class="visitor-updated"></time>
+          </div>
         </div>
       </section>
 
@@ -2042,10 +2317,62 @@
         counter.textContent = count + (count === 1 ? " work" : " works");
       };
       showCount(entries.length);
+
+      // Use a single on-demand player, leaving the original figure visible until playback starts.
+      const player = document.createElement("video");
+      player.muted = true;
+      player.loop = true;
+      player.playsInline = true;
+      player.setAttribute("aria-hidden", "true");
+      const stop = () => {
+        if (!player.parentElement) return;
+        player.parentElement.setAttribute("aria-pressed", "false");
+        player.pause();
+        player.remove();
+        player.removeAttribute("src");
+        player.load();
+      };
+      const start = (button) => {
+        if (player.parentElement === button) return;
+        stop();
+        button.append(player);
+        player.src = button.dataset.preview;
+        player.play().then(() => {
+          if (player.parentElement === button) button.setAttribute("aria-pressed", "true");
+        }).catch(error => {
+          if (error.name !== "AbortError" && player.parentElement === button) stop();
+        });
+      };
+      for (const button of publications.querySelectorAll(".publication-preview")) {
+        const dismiss = () => {
+          if (player.parentElement === button) stop();
+        };
+        button.addEventListener("pointerenter", event => {
+          if (event.pointerType === "mouse" && !document.documentElement.classList.contains("ambient-motion-paused")) start(button);
+        });
+        button.addEventListener("pointerleave", event => {
+          if (event.pointerType === "mouse") dismiss();
+        });
+        button.addEventListener("click", () => player.parentElement === button ? stop() : start(button));
+        button.addEventListener("blur", dismiss);
+        button.addEventListener("keydown", event => {
+          if (event.key === "Escape") dismiss();
+        });
+      }
+      document.addEventListener("visibilitychange", stop);
+      document.querySelector("#background-motion-toggle").addEventListener("click", stop);
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(entries => {
+          if (entries.some(entry => !entry.isIntersecting && entry.target === player.parentElement)) stop();
+        });
+        publications.querySelectorAll(".publication-preview").forEach(button => observer.observe(button));
+      }
+
       filters.hidden = false;
       filters.addEventListener("click", (event) => {
         const button = event.target.closest("button");
         if (!button) return;
+        stop();
         const { filter } = button.dataset;
         for (const option of filters.children) {
           option.setAttribute("aria-pressed", option === button);
@@ -2082,7 +2409,7 @@
       });
 
       document.querySelectorAll(
-        ".section > h2, .section > h3, .section > .note, .news-list li, .research-line-figure, " +
+        ".section > h2, .section > h3, .section > .note, .news-list li, .research-overview, " +
         ".publication-card, .compact-list, .book-entry, .section-heading-row, .gallery-viewport, " +
         ".experience-list li, .table-tennis, .visitor-panel"
       ).forEach((element) => observer.observe(element));
@@ -2090,120 +2417,18 @@
 
     (() => {
       const panel = document.querySelector("#visitors");
-      const map = panel.querySelector("object");
-      const frame = panel.querySelector(".visitor-atlas");
-      const label = panel.querySelector(".visitor-label");
-      const status = panel.querySelector('[role="status"]');
-      const list = panel.querySelector("ol");
-      let activePin;
-
-      // Keep the callout inside the map and its pointer over the selected location.
-      function positionLabel() {
-        if (!activePin) return;
-        const x = activePin.offsetLeft;
-        const y = activePin.offsetTop;
-        const left = Math.max(0, Math.min(x - label.offsetWidth / 2, frame.clientWidth - label.offsetWidth));
-        label.style.left = left + "px";
-        label.style.top = y + "px";
-        label.style.setProperty("--tip", (x - left) + "px");
-        label.classList.toggle("below", y < label.offsetHeight + 20);
-      }
-
-      // The API token stays in Actions. Only the public country totals reach the map.
-      const loadLocations = async () => {
-        const source = "https://raw.githubusercontent.com/REDMAO4869/redmao4869.github.io/visitor-stats/visitors.json";
-        try {
-          const response = await fetch(source, { credentials: "omit", referrerPolicy: "no-referrer" });
-          if (response.status === 404) {
-            status.textContent = "Waiting for the first visitor update.";
-            return;
-          }
-          if (!response.ok) throw new Error("Visitor statistics unavailable");
-          const { updated, countries } = await response.json();
-          const date = new Date(updated);
-          const rows = Object.entries(countries)
-            .filter(([code, n]) => /^[A-Z]{2}$/.test(code) && Number.isSafeInteger(n) && n > 0)
-            .sort((a, b) => b[1] - a[1]);
-          const format = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-          panel.querySelector(".visitor-period").textContent = "30 days ending " + format.format(date);
-          if (!rows.length) {
-            status.textContent = "No visitor data yet.";
-            return;
-          }
-
-          const regions = new Intl.DisplayNames(["en"], { type: "region" });
-          const atlas = map.contentDocument;
-          const anchors = JSON.parse(atlas?.getElementById("visitor-anchors")?.textContent || "{}");
-          const viewBox = atlas?.documentElement.viewBox?.baseVal;
-          const showList = rows.length > 1 || !anchors[rows[0][0]] || !viewBox;
-          for (const [code, count] of rows) {
-            const name = regions.of(code);
-            const total = count.toLocaleString("en");
-            const area = atlas?.getElementById(code);
-            let pin, button;
-            const select = (event) => {
-              if (pin?.getAttribute("aria-pressed") === "true") return;
-              for (const el of panel.querySelectorAll('[aria-pressed="true"]')) {
-                el.setAttribute("aria-pressed", "false");
-              }
-              button?.setAttribute("aria-pressed", "true");
-              pin?.setAttribute("aria-pressed", "true");
-              if (button && event?.currentTarget !== button && list.scrollHeight > list.clientHeight) {
-                const top = button.offsetTop;
-                const bottom = top + button.offsetHeight;
-                if (top < list.scrollTop) list.scrollTop = top;
-                else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
-              }
-              activePin = pin;
-              label.hidden = !pin;
-              label.textContent = name + " \u00b7 " + total;
-              positionLabel();
-            };
-            const makeButton = () => {
-              const el = document.createElement("button");
-              el.type = "button";
-              el.setAttribute("aria-pressed", "false");
-              el.setAttribute("aria-label", name + ": " + total + (count === 1 ? " visitor" : " visitors"));
-              el.addEventListener("focus", select);
-              return el;
-            };
-            if (area) {
-              area.setAttribute("fill", `hsl(172 43% ${65 - 29 * Math.sqrt(count / rows[0][1])}%)`);
-              area.style.cursor = "pointer";
-            }
-            if (anchors[code] && viewBox) {
-              const [x, y] = anchors[code];
-              pin = makeButton();
-              if (showList) pin.tabIndex = -1;
-              pin.className = "visitor-pin";
-              pin.style.left = (100 * x / viewBox.width) + "%";
-              pin.style.top = (100 * y / viewBox.height) + "%";
-              frame.append(pin);
-            }
-            if (showList) {
-              const item = document.createElement("li");
-              button = makeButton();
-              const value = document.createElement("strong");
-              value.textContent = total;
-              button.append(name, value);
-              item.append(button);
-              list.append(item);
-            }
-            for (const el of [area, pin, button]) {
-              el?.addEventListener("click", select);
-              el?.addEventListener("mouseenter", select);
-            }
-            if (code === rows[0][0]) select();
-          }
-          new ResizeObserver(positionLabel).observe(frame);
-          status.hidden = true;
-        } catch {
-          status.textContent = "Visitor data is temporarily unavailable.";
-        }
-      };
-
-      if (map.contentDocument?.documentElement?.localName === "svg") loadLocations();
-      else map.addEventListener("load", loadLocations, { once: true });
+      const load = () => import("./scripts/visitor-globe.mjs")
+        .then(({ mount }) => mount(panel))
+        .catch(() => {
+          panel.querySelector('[role="status"]').textContent = "Visitor data is temporarily unavailable.";
+        });
+      if (!("IntersectionObserver" in window)) return load();
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        load();
+      }, { rootMargin: "360px" });
+      observer.observe(panel);
     })();
 
     (() => {
@@ -2255,6 +2480,7 @@
     (() => {
       const canvas = document.querySelector("#neural-background");
       const brainCanvas = document.querySelector("#brain-model-canvas");
+      const research = document.querySelector(".research-stages");
       const stage = document.querySelector(".neural-stage");
       const toggle = document.querySelector("#background-motion-toggle");
       const mascot = document.querySelector(".mascot-corner");
@@ -2263,14 +2489,13 @@
       if (!canvas || !brainCanvas || !stage || !toggle) return;
 
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let prefersReducedMotion = reducedMotion.matches;
       let userPaused = null;
       let pageHidden = document.hidden;
       let animationFrame = 0;
       let renderStatic;
 
-      const disableBrain = () => {
-        brainCanvas.hidden = true;
-      };
+      const disableBrain = () => { brainCanvas.hidden = true; };
 
       const updateMascotLayout = () => {
         if (!mascot || !shell) return;
@@ -2283,7 +2508,7 @@
         mascot.style.setProperty("--mascot-scale", Math.max(0.82, fittedScale).toFixed(3));
       };
 
-      const isPaused = () => pageHidden || (userPaused ?? reducedMotion.matches);
+      const isPaused = () => pageHidden || (userPaused ?? prefersReducedMotion);
       const updateButton = () => {
         const paused = isPaused();
         toggle.querySelector("span").textContent = paused ? "▶" : "Ⅱ";
@@ -2310,13 +2535,40 @@
         updateButton();
         if (isPaused()) renderStatic?.();
       });
-      reducedMotion.addEventListener("change", () => {
+      reducedMotion.addEventListener("change", event => {
+        prefersReducedMotion = event.matches;
         if (userPaused === null) updateButton();
         renderStatic?.();
       });
       document.addEventListener("visibilitychange", () => {
         pageHidden = document.hidden;
         updateButton();
+      });
+
+      // The research illustrations load independently of the large homepage mesh.
+      let stages;
+      let stagesVisible = false;
+      let stageObserver;
+      let stagesStarted = false;
+      function showStages(visible) {
+        stagesVisible = visible;
+        if (stagesStarted || !visible) return;
+        stagesStarted = true;
+        import("./scripts/research-stages.mjs")
+          .then(({ mountStages }) => mountStages(research))
+          .then(view => { stages = view; })
+          .catch(() => research.classList.add("unavailable"));
+      }
+      if ("IntersectionObserver" in window) {
+        stageObserver = new IntersectionObserver(([entry]) => showStages(entry.isIntersecting));
+        stageObserver.observe(research);
+      } else {
+        showStages(true);
+      }
+      window.addEventListener("pagehide", event => {
+        if (event.persisted) return;
+        stageObserver?.disconnect();
+        stages?.dispose();
       });
 
       Promise.all([
@@ -2744,6 +2996,7 @@
             const delta = Math.min((time - lastTime) / 1000, 0.08);
             lastTime = time;
             const elapsed = time / 1000;
+            if (stagesVisible) stages?.advance(delta);
 
             for (let index = 0; index < neuronCount; index += 1) {
               const offset = index * 3;

@@ -15,3 +15,7 @@ The map uses [GoatCounter](https://redmao4869.goatcounter.com/) only. The public
 3. After the workflow is on the default branch, run **Actions > Update visitor map > Run workflow** once, or wait for the next scheduled run at 17 or 47 minutes past each hour (UTC).
 
 The workflow publishes a rolling 30-day country/region visitor count and a UTC timestamp in `visitors.json` on the separate `visitor-stats` branch. No IPs or session records are published. Missing credentials skip the update; a failed fetch leaves the last published snapshot in place.
+
+The globe loads near the viewport and checks for new snapshots every five minutes while visible. It displays the snapshot timestamp, not a live online count. If the raw file is unavailable it requests the same JSON via the public GitHub Contents API. The global motion toggle also pauses the globe and research animations.
+
+`assets/visitor-atlas.json` contains equirectangular paths from Natural Earth (world-atlas 2.0.2, 110m plus 50m for smaller territories) and geographic coordinates recovered from the original `footprints.svg` pin positions. The pins identify regions, not visitors' exact locations.
