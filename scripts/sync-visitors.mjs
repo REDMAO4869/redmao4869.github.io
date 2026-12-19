@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { site } from "./goatcounter.mjs";
 
 const token = process.env.GOATCOUNTER_TOKEN;
@@ -13,17 +14,34 @@ const start = new Date(end);
 start.setUTCDate(start.getUTCDate() - 29);
 endpoint.search = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), limit: 100 });
 
+// This endpoint has returned 404 and then succeeded on an identical rerun.
+// Retry only the failed page, keeping its date range and offset unchanged.
+async function fetchLocations(url) {
+  const delays = [5000, 15000];
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, {
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      redirect: "error",
+      signal: AbortSignal.timeout(25000)
+    });
+    if (response.ok) return response.json();
+
+    const { status } = response;
+    const retryable = status === 404 || status === 408 || status >= 500;
+    if (!retryable || attempt === delays.length) {
+      throw new Error("GoatCounter request failed: HTTP " + status);
+    }
+    await response.body?.cancel();
+    console.warn(`GoatCounter HTTP ${status}; retrying in ${delays[attempt] / 1000}s.`);
+    await delay(delays[attempt]);
+  }
+}
+
 const countries = {};
 let offset = 0;
 while (true) {
   endpoint.searchParams.set("offset", offset);
-  const response = await fetch(endpoint, {
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    redirect: "error",
-    signal: AbortSignal.timeout(25000)
-  });
-  if (!response.ok) throw new Error("GoatCounter request failed: HTTP " + response.status);
-  const { stats, more } = await response.json();
+  const { stats, more } = await fetchLocations(endpoint);
   if (stats === null && more === false && offset === 0) break;
   if (!Array.isArray(stats) || typeof more !== "boolean" || (more && !stats.length)) {
     throw new Error("Unexpected GoatCounter location response");
