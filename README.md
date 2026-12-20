@@ -19,3 +19,5 @@ The workflow publishes a rolling 30-day country/region visitor count and a UTC t
 The globe loads near the viewport and checks for new snapshots every five minutes while visible. It displays the snapshot timestamp, not a live online count. If the raw file is unavailable it requests the same JSON via the public GitHub Contents API. The global motion toggle also pauses the globe and research animations.
 
 `assets/visitor-atlas.json` contains equirectangular paths from Natural Earth (world-atlas 2.0.2, 110m plus 50m for smaller territories) and geographic coordinates recovered from the original `footprints.svg` pin positions. The pins identify regions, not visitors' exact locations.
+
+The globe renders its grid independently of the atlas download. If the local atlas fails, the page tries the same file from GitHub, then retries the local file after three seconds. If both sources remain unavailable, the globe keeps rotating and retries the atlas on refresh or reconnect without discarding the visitor totals.

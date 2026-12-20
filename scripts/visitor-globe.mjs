@@ -2,6 +2,7 @@ const repo = "REDMAO4869/redmao4869.github.io";
 const source = `https://raw.githubusercontent.com/${repo}/visitor-stats/visitors.json`;
 const backup = `https://api.github.com/repos/${repo}/contents/visitors.json?ref=visitor-stats`;
 const atlasUrl = new URL("../assets/visitor-atlas.json", import.meta.url);
+const atlasBackup = `https://raw.githubusercontent.com/${repo}/main/assets/visitor-atlas.json`;
 const number = new Intl.NumberFormat("en");
 const time = new Intl.DateTimeFormat("en", {
   month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC"
@@ -17,7 +18,16 @@ async function getJSON(url, timeout = 12000, headers) {
   return response.json();
 }
 
-// Draw only when the country totals change. The same texture is the flat, non-WebGL fallback.
+async function readAtlas(url, delay = 0) {
+  if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+  const { centers, shapes } = await getJSON(url, 8000);
+  if (!Object.keys(shapes).some(code => Array.isArray(centers[code]) && typeof shapes[code] === "string")) {
+    throw new Error("Invalid visitor atlas");
+  }
+  return { centers, shapes };
+}
+
+// The same texture is the flat, non-WebGL fallback.
 function paintAtlas(canvas, shapes, rows) {
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#e0f4f3";
@@ -101,10 +111,11 @@ function makeEarth(THREE, surface) {
 }
 
 async function createAtlas(frame) {
-  const { centers, shapes } = await getJSON(atlasUrl);
   const surface = document.createElement("canvas");
   surface.width = 2048;
   surface.height = 1024;
+  // Render the globe and graticule even while the geography is in transit.
+  paintAtlas(surface, {}, []);
   let earth;
   try {
     earth = makeEarth(await import("three"), surface);
@@ -241,7 +252,7 @@ async function createAtlas(frame) {
 
   return {
     setVisible(value) { visible = value; motion(); },
-    setRows(rows) {
+    setRows(rows, { centers, shapes }) {
       const prior = current?.code;
       for (const pin of pins) pin.marker.remove();
       destination = hovered = null;
@@ -288,6 +299,26 @@ export function mount(panel) {
   const updated = panel.querySelector("time");
   const names = new Intl.DisplayNames(["en"], { type: "region" });
   let atlas, rows = [], active = false, timer, loading = false, checked = 0;
+  let geography, loadingGeography = false;
+
+  function updatePins() {
+    if (geography) atlas?.setRows(rows, geography);
+  }
+
+  async function loadGeography() {
+    if (geography || loadingGeography) return;
+    loadingGeography = true;
+    try {
+      geography = await readAtlas(atlasUrl)
+        .catch(() => readAtlas(atlasBackup))
+        .catch(() => readAtlas(atlasUrl, 3000));
+    } catch (error) {
+      console.warn("Visitor atlas unavailable; will retry on refresh or reconnect.", error);
+    } finally {
+      loadingGeography = false;
+    }
+    updatePins();
+  }
 
   function show({ updated: stamp, countries }) {
     const date = new Date(stamp);
@@ -328,10 +359,12 @@ export function mount(panel) {
     });
     list.replaceChildren(items);
     if (list.contains(focused)) focused.focus({ preventScroll: true });
-    atlas?.setRows(rows);
+    updatePins();
   }
 
   async function refresh() {
+    // Geography can recover even if the visitor counts haven't changed.
+    loadGeography();
     if (loading || Date.now() - checked < 30000) return;
     loading = true;
     try {
@@ -360,9 +393,10 @@ export function mount(panel) {
   }
   createAtlas(frame).then(result => {
     atlas = result;
-    atlas.setRows(rows);
+    updatePins();
     atlas.setVisible(active && !document.hidden);
-  }).catch(() => {
+  }, error => {
+    console.warn("Visitor map rendering unavailable.", error);
     frame.hidden = true;
     panel.querySelector(".visitor-panel").classList.add("list-only");
   });
