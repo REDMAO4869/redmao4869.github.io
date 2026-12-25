@@ -1,347 +1,539 @@
 import * as THREE from "three";
+import { digitGLSL } from "./binary-brain.mjs";
 
-const palette = ["#4582ce", "#ec8276", "#27b7ae", "#e6af42", "#9e77c9", "#6abc78"];
+// Regions follow the weights of the local atlas. Connections, pulses and
+// activities are illustrative, not observations from an experiment.
+const lobes = [
+  { ink: "#00ada7", center: [-.72, -.11], feature: [23, 78] },
+  { ink: "#71c6ee", center: [-.18, -.44], feature: [76, 42] },
+  { ink: "#294fbf", center: [.42, -.42], feature: [86, 81] },
+  { ink: "#0a8bdd", center: [-.03, .23], feature: [42, 124] },
+  { ink: "#7465d9", center: [.78, .15], feature: [33, 169] },
+  { ink: "#04688d", center: [.45, .5], feature: [85, 188] }
+];
 
-// Bend each illustrated tile into a shallow relief. Small turns keep the
-// lateral anatomy visible and move the cortical highlights with the surface.
-const vertexShader = `
-  varying vec2 point;
+async function cortexGeometry() {
+  const response = await fetch(new URL("../assets/models/brain-surface.bin", import.meta.url));
+  if (!response.ok) throw new Error("Missing cortical surface");
+  const bytes = new Int8Array(await response.arrayBuffer());
+  if (!bytes.length || bytes.length % 10) throw new Error("Invalid cortical surface");
+  const points = new THREE.InterleavedBuffer(bytes, 10);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.InterleavedBufferAttribute(points, 3, 0, true));
+  geometry.setAttribute("normal", new THREE.InterleavedBufferAttribute(points, 3, 3, true));
+  geometry.setAttribute("label", new THREE.InterleavedBufferAttribute(points, 4, 6, false));
+  // Prefer a central, front-facing signal in each screen-sized cell of the resting
+  // profile. The selection stays attached to the brain when the head turns.
+  const position = geometry.getAttribute("position");
+  const cells = new Map();
+  const signals = new Uint8Array(position.count);
+  for (let i = 0; i < position.count; i++) {
+    const depth = position.getX(i);
+    if (depth < .14) continue;
+    const u = (.24 * depth - position.getZ(i)) * 9.6;
+    const v = (position.getY(i) + depth * .06) * 8.6;
+    const x = Math.round(u), y = Math.round(v);
+    const key = y * 32 + x;
+    const score = depth - (u - x) ** 2 - (v - y) ** 2;
+    if (!cells.has(key) || score > cells.get(key).score) cells.set(key, { i, score });
+  }
+  for (const { i } of cells.values()) signals[i] = 1;
+  geometry.setAttribute("signal", new THREE.BufferAttribute(signals, 1));
+  return geometry;
+}
+
+const cortexVertex = `
+  uniform vec3 stage, cursor, ink[6];
+  uniform float time, scale, beat;
+  uniform vec2 center;
+  uniform float radius;
+  uniform mat3 view;
+  attribute vec4 label;
+  attribute float signal;
+  varying vec4 tint;
+  varying float pixel, glyph;
+
+  vec3 colorOf(float zone) {
+    return ink[int(mod(17. * zone + floor(zone * .22), 6.))];
+  }
   void main() {
-    point = vec2(uv.x, 1. - uv.y);
-    vec2 offset = (point - vec2(.50, .43)) * vec2(2., 2.45);
-    float dome = max(0., 1. - dot(offset, offset));
-    vec3 surface = vec3(position.xy, .32 * dome * dome - .1);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(surface, 1.);
+    vec3 p = view * position;
+    vec3 n = view * normal;
+    float seed = fract(dot(position, vec3(21.75, 81.9, 14.2)));
+    float fly = clamp((1. - dot(stage, stage)) * 2., 0., 1.);
+    float ridge = smoothstep(1., 10., label.x);
+    float nearSide = smoothstep(-.20, .76, p.z);
+    float light = .5 + .5 * dot(n, normalize(vec3(-.32,-.84,.45)));
+    float key = .21 * light + .4 * nearSide + .39 * ridge;
+    float band = position.y - .24 * position.z + .54 * sin(time * 1.48 + .28);
+    float scan = exp(-109. * band * band);
+    float level = smoothstep(-.5, .5, sin(time * 1.16 - position.z * 1.4 + .8));
+    vec3 atlas = mix(colorOf(label.z), colorOf(label.w), level);
+    vec3 blue = vec3(.05,.24,.76);
+    vec3 aqua = vec3(.0,.68,.67);
+    vec3 base = mix(aqua, blue, smoothstep(-.93, .52, p.x));
+    base = mix(base, vec3(.36,.23,.73), smoothstep(.15,1.,p.x + .58 * p.y));
+    vec3 color = mix(base, mix(atlas, ink[int(label.y)], .84), stage.y);
+
+    // Offset whole parcels together so they stay legible through a transition.
+    float phase = label.z * 2.4;
+    float drift = sin(phase + time * 2.);
+    float gap = (.5 + .5 * sin(1.16 * time + .8)) * stage.y;
+    p.xy *= 1. + .016 * scan + .028 * gap * drift;
+    p.xy += .027 * gap * vec2(cos(phase), sin(phase));
+    p.xy = p.xy * radius + center;
+    p.xy += fly * vec2(23. * cos(phase), 20. * drift);
+    vec2 d = p.xy - cursor.xy;
+    float focus = cursor.z * exp(-dot(d, d) / 1300.);
+    p.xy += .18 * focus * d;
+    float r = length(p.xy - vec2(235.,68.)) + 6. * p.z;
+    float t = (r - 73. * beat) / 7.;
+    float field = min(1., exp(-t * t) * (1. - beat) + exp(-r * .07));
+    float energy = max(focus, max(scan * stage.x, field * stage.z));
+
+    vec3 rgb = color * (.67 + .39 * key);
+    rgb = mix(rgb, vec3(.0,.69,.62), field * stage.z);
+    float alpha = .31 + .45 * key + .23 * seed + .10 * stage.y;
+    float depth = smoothstep(-.06, .45, p.z);
+    float visibility = .20 + .80 * depth + .09 * scan * stage.x;
+    tint = vec4(rgb, min(1., (alpha + .5 * energy) * visibility));
+    float size = (1.78 + .67 * seed + .46 * nearSide + 1.73 * energy + .26 * stage.y + .38 * stage.z) * radius / 131.;
+    // A few sparse binary signals are visible inside the transparent head.
+    float inside = smoothstep(.70, .96, stage.z);
+    float bit = signal * inside;
+    glyph = bit > .5 ? mod(floor(seed * 107. + time * .47), 2.) : -1.;
+    tint.a *= mix(1., .038 + .33 * smoothstep(.44, .9, seed) + .52 * energy, inside);
+    tint.a = mix(tint.a, .35 + .25 * seed + .34 * energy, bit);
+    size = mix(size, 6.8, bit);
+    gl_PointSize = max(1., scale * size * (1. - .27 * fly));
+    pixel = 1. / gl_PointSize;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
   }
 `;
 
-const fragmentShader = `
-  uniform sampler2D artwork;
-  uniform float time;
-  varying vec2 point;
-
-  float ring(float radius, float wave) {
-    return 1. - smoothstep(.003, .014, abs(radius - wave));
-  }
-
+const cortexFragment = `
+  varying vec4 tint;
+  varying float pixel, glyph;
+  ${digitGLSL}
   void main() {
-    // The source is a horizontal strip of three square, white-backed tiles.
-    vec2 uv = vec2((float(STAGE) + clamp(point.x, .005, .995)) / 3., 1. - point.y);
-    vec3 color = texture2D(artwork, uv, -.45).rgb;
-    float alpha = 1. - smoothstep(.97, 1., min(color.r, min(color.g, color.b)));
-    #if STAGE == 0
-      color.g += (color.b - color.g) * .25;
-      color *= 1. - .22 * smoothstep(.33, .7, color.b - color.r);
-      vec2 a = vec2(.182, .472), b = vec2(.359, .402), c = vec2(.530, .32);
-      vec2 d = vec2(.689, .394), e = vec2(.817, .501);
-      float phase = mod(time * 1.55, 4.);
-      vec2 start = phase < 1. ? a : phase < 2. ? b : phase < 3. ? c : d;
-      vec2 end = phase < 1. ? b : phase < 2. ? c : phase < 3. ? d : e;
-      float light = distance(point, mix(start, end, fract(phase)));
-      color = mix(color, vec3(.05, .8, .78), .55 * (1. - smoothstep(.01, .072, light)));
-      color = mix(color, vec3(1.), 1. - smoothstep(.012, .024, light));
-    #else
-      #if STAGE == 1
-        float phase = mod(time / 1.8, 3.);
-        vec2 target = phase < 1. ? vec2(.198, .393) :
-          phase < 2. ? vec2(.601, .302) : vec2(.514, .563);
-        float pulse = fract(phase);
-      #else
-        color.r += (color.b - color.r) * .36;
-        vec2 target = vec2(.54, .251);
-        float pulse = fract(time / 1.8);
-      #endif
-      float radius = distance(point, target);
-      color = mix(color, vec3(.16, .32, .65), .48 * ring(radius, .07 + .12 * pulse) * (1. - pulse));
-      float signal = ring(radius, .062) * .74 + ring(radius, .07 + .13 * pulse) * (1. - pulse);
-      color = mix(color, vec3(1.), max(1. - smoothstep(.019, .031, radius), min(1., signal)));
-    #endif
-    gl_FragColor = vec4(color, alpha);
+    float d = length(gl_PointCoord - .5);
+    float mask = 1. - smoothstep(.5 - pixel * .75, .5 + pixel * .25, d);
+    if (glyph >= 0.) mask = digitCoverage(glyph, pixel);
+    if (mask < .04) discard;
+    gl_FragColor = vec4(tint.rgb, tint.a * mask);
   }
 `;
 
-function dot(ctx, x, y, radius, color) {
+// Horizontal sections of an illustrative head: y, profile, brow/cheek
+// plane, back of skull and half width. Distribute samples by surface area.
+function headGeometry() {
+  const rings = [
+    [26, 203, 203, 205, 1], [28, 187, 187, 223, 16],
+    [33, 169, 169, 240, 32], [41, 155, 155, 255, 42],
+    [53, 143, 143, 267, 52], [68, 134, 134, 276, 58],
+    [84, 129, 129, 282, 62], [99, 126, 126, 284, 64],
+    [110, 124, 126, 284, 65], [120, 127, 132, 282, 65],
+    [126, 128, 133, 280, 64], [135, 124, 132, 277, 63],
+    [144, 120, 132, 273, 62], [153, 117, 133, 267, 61],
+    [157, 118, 134, 265, 60], [161, 124, 135, 262, 59],
+    [163, 131, 136, 260, 58], [169, 132, 137, 257, 57],
+    [174, 130, 139, 256, 55], [177, 135, 140, 255, 54],
+    [181, 132, 141, 254, 52], [185, 137, 144, 254, 51],
+    [189, 139, 145, 254, 49], [197, 137, 146, 255, 47],
+    [204, 140, 149, 256, 44], [210, 148, 153, 258, 41],
+    [214, 166, 166, 259, 40], [217, 179, 179, 259, 40],
+    [225, 183, 183, 262, 41], [240, 182, 182, 268, 46]
+  ];
+  const points = [];
+  let row = 1;
+  for (let i = 0, y = 26; y < 240; i++) {
+    while (rings[row][0] < y) row++;
+    const low = rings[row - 1], high = rings[row];
+    const f = (y - low[0]) / (high[0] - low[0]);
+    const [, nose, front, back, radius] = low.map((v, k) => v + (high[k] - v) * f);
+    const half = (back - front) / 2;
+    const angle = i * 2.39996323;
+    const c = Math.cos(angle);
+    const z = radius * Math.sin(angle);
+    let x = (front + back) / 2 - c * half;
+    if (c > 0) {
+      x += (nose - front) * Math.pow(c, 36);
+      const eye = (Math.abs(z) - 26) / 14;
+      x += 6 * Math.exp(-eye * eye - ((y - 124) ** 2) / 64);
+    }
+    points.push(x - 204, y - 120, z);
+    const slope = (high[1] - low[1]) / (high[0] - low[0]);
+    y += 12.7 / (Math.PI * (radius + half) * Math.hypot(1, .58 * slope));
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+  return geometry;
+}
+
+const headVertex = `
+  uniform vec3 stage;
+  uniform float scale, time, headYaw;
+  varying vec4 tint;
+  void main() {
+    vec3 p = position;
+    p.x = position.x * cos(headYaw) + position.z * sin(headYaw);
+    p.z = position.z * cos(headYaw) - position.x * sin(headYaw);
+    float seed = fract(dot(position, vec3(12.7, 53.9, 8.1)));
+    float jaw = smoothstep(-24., 18., p.y);
+    float rim = 1. - smoothstep(0., 17., abs(p.z));
+    float profile = smoothstep(.5, 1., -position.x / 79.) * jaw
+      * (1. - smoothstep(0., 17., abs(position.z)));
+    float edge = max(rim, profile);
+    float visible = smoothstep(-11., 18., p.z);
+    float scan = pow(.5 + .5 * sin(p.y * .052 + time * 1.94), 12.);
+    float alpha = .85 * edge + visible * (.03 + .285 * jaw + .16 * scan);
+    alpha *= (.22 + 1.0 * seed) * (1. - smoothstep(39., 118., p.y)) * smoothstep(.58, 1., stage.z);
+    vec3 ink = mix(vec3(.0,.38,.52), vec3(.10,.22,.49), smoothstep(-75., 42., p.x + .53 * p.y));
+    tint = vec4(ink, alpha);
+    gl_PointSize = scale * (1.03 + .95 * edge + 1.54 * seed * seed);
+    p.x += .58 * cos(seed * 41.);
+    p.y += .06 * p.z + .72 * sin(seed * 23.);
+    p.y -= (1. - stage.z) * position.y * .2;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p + vec3(204., 120., 0.), 1.);
+  }
+`;
+
+const headFragment = `
+  varying vec4 tint;
+  void main() {
+    float coverage = 1. - smoothstep(.29, .54, length(gl_PointCoord - .5));
+    gl_FragColor = vec4(tint.rgb, tint.a * coverage);
+  }
+`;
+
+function dot(ctx, x, y, r, fill) {
   ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
-  ctx.fillStyle = color;
+  ctx.arc(x, y, r, 0, 2 * Math.PI);
+  ctx.fillStyle = fill;
   ctx.fill();
 }
 
-const layers = [4, 6, 5, 3].map(count => Array.from({ length: count }, (_, j) => ({
-  row: j - (count - 1) / 2
-})));
-const layerColors = ["#f58ba5", "#ed5a98", "#d43383", "#9e235f"];
-const routes = [
-  [0, 1, 3, 2], [2, 4, 2, 0], [1, 0, 1, 1], [3, 5, 4, 2],
-  [1, 3, 1, 0], [0, 2, 0, 1], [3, 4, 2, 2], [2, 2, 3, 1]
-];
-const interval = 1.15;
+const cyan = "#009da9", blue = "#1767d6", indigo = "#3b39b6";
 
-function wire(path, a, b) {
-  path.moveTo(a.x, a.y);
-  path.bezierCurveTo(a.x + 13, a.y, b.x - 13, b.y, b.x, b.y);
-}
-
-// Connectivity stays fixed as the perspective changes, including long skips.
-const edges = [];
-for (let i = 0; i < layers.length - 1; i++) {
-  for (const [j, a] of layers[i].entries()) {
-    for (const [k, b] of layers[i + 1].entries()) {
-      if (Math.abs(a.row - b.row) <= 1.5 || routes.some(r => r[i] === j && r[i + 1] === k)) {
-        edges.push([a, b]);
+// Surface sites in local coordinates. A signal fans out through the sites
+// in depth order, following the camera instead of a fixed schematic.
+const sites = [
+  [-.83,.04,.46], [-.64,-.21,.54], [-.51,-.45,.39],
+  [-.43,-.06,.62], [-.31,.26,.66], [-.2,-.27,.66],
+  [.07,-.5,.57], [.12,-.08,.74], [.21,.21,.72],
+  [.41,-.28,.61], [.68,-.37,.4], [.61,.04,.57], [.84,.13,.41]
+].map(([x,y,z]) => new THREE.Vector3(z,-y,-x));
+const routes = [[0,3,5,6,9,12],[1,2,5,7,11,12],[1,3,4,8,7,9,10]];
+function network(ctx, time, beat, cursor, view) {
+  const alpha = ctx.globalAlpha;
+  const nodes = sites.map(site => {
+    const v = site.clone().applyMatrix3(view);
+    v.x = 168 + 130 * v.x;
+    v.y = 122 + 130 * v.y;
+    const d = (v.x - cursor.x) ** 2 + (v.y - cursor.y) ** 2;
+    const focus = cursor.z * Math.exp(-d / 1300);
+    v.x += .18 * focus * (v.x - cursor.x);
+    v.y += .18 * focus * (v.y - cursor.y);
+    return v;
+  });
+  for (const [i, path] of routes.entries()) {
+    const phase = (time * 2.45 + 1.35 * i) % (path.length + .4);
+    const ink = [indigo, "#00698c", blue][i];
+    for (let k = 1; k < path.length; k++) {
+      const a = nodes[path[k-1]], b = nodes[path[k]];
+      const strength = THREE.MathUtils.smoothstep(Math.min(a.z,b.z), -.18, .24);
+      if (!strength) continue;
+      const t = phase - k + 1;
+      const u = (a.x + b.x) * .5, v = (a.y + b.y) * .5 - (i === 2 ? -10 : 14);
+      const bright = Math.max(0, Math.min(1, 1.4 - Math.abs(t - .5)));
+      ctx.beginPath();
+      ctx.moveTo(a.x,a.y);
+      ctx.quadraticCurveTo(u,v,b.x,b.y);
+      ctx.globalAlpha = alpha * strength * (.21 + .79 * bright);
+      ctx.lineWidth = 2.45;
+      ctx.strokeStyle = "#fff";
+      ctx.stroke();
+      ctx.lineWidth = .95;
+      ctx.strokeStyle = ink;
+      ctx.stroke();
+      if (t < 0 || t > 1.22) continue;
+      for (let j = 0; j <= 9; j++) {
+        const p = t - j * .024, q = 1 - p;
+        if (p < 0 || p > 1) continue;
+        const x = q*q*a.x + 2*p*q*u + p*p*b.x;
+        const y = q*q*a.y + 2*p*q*v + p*p*b.y;
+        ctx.globalAlpha = alpha * strength * (1 - j * .1);
+        if (!j) dot(ctx, x, y, 4.2, "#fff");
+        dot(ctx, x, y, !j ? 2.7 : 1.85 - .13 * j, ink);
       }
     }
   }
 }
 
-// A short bright trail travels along the same curve as the underlying link.
-function trace(ctx, path, left, right, progress, color, width = 2.3) {
-  const x = left + (right - left) * progress;
-  const light = ctx.createLinearGradient(x - 21, 0, x + 3, 0);
-  light.addColorStop(0, color + "00");
-  light.addColorStop(.65, color + "a6");
-  light.addColorStop(.88, color);
-  light.addColorStop(1, color + "00");
-  ctx.strokeStyle = light;
-  ctx.lineWidth = width;
-  ctx.stroke(path);
-}
+// The same color identifies a cluster in feature space and its cortical destination.
+const clusters = lobes.map((_, i) => Array.from({ length: 113 }, (_, j) => {
+  const u = Math.cos(j * 31 + i) * Math.sin(j * 491);
+  const x = u * (16 + 4 * Math.sin(i * 2));
+  const y = Math.sin(j * 89) * Math.cos(j * 2) * 9 + Math.sin(u * 3 + i) * 7;
+  const z = Math.cos(j * 73) * Math.sin(j * 37) * 10;
+  return [x, y, z];
+}));
 
-function network(ctx, t) {
-  // A gentle change of perspective keeps the layers ordered and separated.
-  for (const [i, layer] of layers.entries()) {
-    const sway = t * 1.15 - i * .86;
-    for (const node of layer) {
-      const { row } = node;
-      node.x = 223 + i * 33 + 2.2 * row * Math.sin(sway) + 1.8 * Math.cos(sway + row);
-      node.y = 56 + row * 15.8 + 2.7 * Math.sin(sway + row * .64);
-      node.activity = 0;
-    }
-  }
-
-  const wireColor = ctx.createLinearGradient(layers[0][0].x, 0, layers.at(-1)[0].x, 0);
-  layerColors.forEach((color, i) => wireColor.addColorStop(i / (layerColors.length - 1), color + "70"));
-  ctx.strokeStyle = wireColor;
-  ctx.lineWidth = .85;
-  const wires = new Path2D();
-  for (const [a, b] of edges) wire(wires, a, b);
-  ctx.stroke(wires);
-
-  // Follow individual paths, with slightly offset departures and local firing.
-  for (const [k, route] of routes.entries()) {
-    const offset = k * interval + .19 * Math.sin(k * 2.2);
-    const position = (t * 1.8 + offset) % (routes.length * interval) - .5;
-    if (position > 4) continue;
-    for (let i = 0; i < route.length; i++) {
-      const a = layers[i][route[i]];
-      const age = position - i;
-      const delay = age * (age < 0 ? 5 : 2.3);
-      a.activity = Math.max(a.activity, Math.exp(-delay * delay));
-      if (i === route.length - 1 || age < -.15 || age > 2) continue;
-      const b = layers[i + 1][route[i + 1]];
-      const path = new Path2D();
-      wire(path, a, b);
-      trace(ctx, path, a.x, b.x, age, layerColors[i], 2.8);
-    }
-  }
-
-  for (const [i, layer] of layers.entries()) {
-    const color = layerColors[i];
-    for (const { x, y, activity } of layer) {
-      const r = 3.9 + 1.65 * activity;
-      if (activity > .01) {
-        ctx.globalAlpha = activity * .24;
-        dot(ctx, x, y, r + 3.1, color);
-        ctx.globalAlpha = 1;
-      }
-      const fill = ctx.createRadialGradient(x - 1.3, y - 1.5, .1, x, y, r);
-      fill.addColorStop(0, "#fff");
-      fill.addColorStop(.85, color);
-      dot(ctx, x, y, r + .85, "#fff");
-      dot(ctx, x, y, r, fill);
-    }
-  }
-}
-
-function clusters(ctx, t) {
-  for (let k = 0; k < 6; k++) {
-    const phase = k * Math.PI / 3;
-    const cx = 68 + Math.cos(phase + 0.25 * Math.sin(t)) * 37;
-    const cy = 56 + Math.sin(phase + 0.25 * Math.sin(t)) * 29;
-    const active = Math.max(0, Math.cos(t * 1.6 - phase)) ** 8;
-    for (let i = 0; i < 35; i++) {
-      const angle = i * 2.4 + phase + t * 0.23;
-      const r = (i / 35) ** 0.64 * (16 + 6 * Math.sin(i * 5.3));
-      ctx.globalAlpha = 0.94 - 0.55 * i / 35;
-      dot(ctx, cx + r * Math.cos(angle), cy + r * Math.sin(angle), 2.2 - i / 37 + 0.6 * active, palette[k]);
-    }
-    ctx.globalAlpha = 1;
-  }
-}
-
-function stimulation(ctx, t) {
-  const phase = t / 1.8 % 1;
-  for (let i = 0; i < 3; i++) {
-    const y = 27 + i * 29;
-    const color = ["#238fa7", "#456bc1", "#9365ba"][i];
-    const spacing = 114 / (i + 2);
-    const signal = x => {
-      const u = (x % spacing - spacing / 2) / 5;
-      return y + 16 * Math.sin(u * 2.4) * Math.exp(-u * u / 1.8);
-    };
+function features(ctx, time) {
+  const alpha = ctx.globalAlpha;
+  for (const [i, { ink: color, feature: [cx, cy], center }] of lobes.entries()) {
+    const x = cx + 3 * Math.sin(time * .76 + i * 2);
+    const y = cy + 3 * Math.cos(time * .84 + i * 3);
+    const endX = 216 + 108 * center[0], endY = 122 + 108 * center[1];
+    ctx.globalAlpha = alpha;
     ctx.beginPath();
-    for (let x = 0; x <= 114; x++) ctx.lineTo(11 + x, signal(x));
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x + 38, y, endX - 42, endY, endX, endY);
+    ctx.strokeStyle = color + "62";
+    ctx.lineWidth = .75;
+    ctx.stroke();
+    for (let k = 0; k < 6; k++) {
+      const t = (time * .41 + .31 * i + 1 - .034 * k) % 1, s = 1 - t;
+      const u = s*s*s*x + 3*t*s*s*(x + 38) + 3*t*t*s*(endX - 42) + t*t*t*endX;
+      const v = y + (endY - y) * t*t*(3 - 2*t);
+      ctx.globalAlpha = alpha * (1 - k / 6);
+      dot(ctx, u, v, 1.9 - .18 * k, color);
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(2.37 * i + .34 * Math.sin(time * .6 + i));
+    const angle = time * .9 + i, sin = Math.sin(angle), cos = Math.cos(angle);
+    ctx.fillStyle = color;
+    for (const [u, v, w] of clusters[i]) {
+      const front = .5 + (v * sin + w * cos) / 34;
+      ctx.globalAlpha = alpha * (.32 + .67 * front);
+      const size = 1.30 + front;
+      dot(ctx, u, v * cos - w * sin, size * .61, color);
+    }
+    ctx.restore();
+  }
+}
+
+function control(ctx, time, beat) {
+  const alpha = ctx.globalAlpha;
+  const palette = [cyan, blue, indigo];
+  // A packet travels over the brow, through the coil and into the cortex.
+  for (const [i, color] of palette.entries()) {
+    const y = 74 + i * 43;
+    const phase = (beat + i / 3 + .36) % 1;
+    ctx.beginPath();
+    for (let j = 0; j <= 187; j++) {
+      const f = j / 187, x = f * 86;
+      const u = f * (i + 2) - 2 * beat;
+      const d = u - Math.round(u);
+      const pulse = Math.sin(14 * d) * Math.exp(-34 * d * d) * Math.sin(f * Math.PI);
+      ctx.lineTo(6 + x, y + pulse * 20);
+    }
+    ctx.globalAlpha = alpha * .85;
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.9;
+    ctx.lineWidth = 1.36;
     ctx.stroke();
-    const x = phase * 114;
-    dot(ctx, x + 11, signal(x), 4.3, "#fff");
-    dot(ctx, x + 11, signal(x), 3.2, color);
+    for (let j = 0; j < 70; j++) {
+      const p = j / 70, q = 1 - p;
+      const x = 92 * q**3 + 3 * p * q*q * 112 + 3 * p*p * q * 105 + p**3 * 259;
+      const v = y * (q**3 + 3 * p * q*q) - 36 * p*p * q + p**3 * 31;
+      const hot = Math.max(0, 1 - Math.abs(phase - p) * 11);
+      ctx.globalAlpha = alpha * (.34 + .66 * hot);
+      dot(ctx, x, v, .71 + 1.05 * hot, color);
+    }
   }
+
+  // A sparse field sweeps out over the scalp as the pulse arrives.
+  for (let j = 0; j < 260; j++) {
+    const angle = 1.16 - j * .015;
+    const layer = Math.sin(21 * j) * Math.cos(19 * j);
+    const x = 204 + (94 + 7 * layer) * Math.cos(angle);
+    const y = 113 + (98 + 6 * layer) * Math.sin(angle);
+    const wave = .5 + .5 * Math.cos(5 * angle - beat * 2 * Math.PI + 3 * layer);
+    const activity = Math.pow(wave, 3) * Math.min(1, 2 * Math.abs(angle + 1.08));
+    ctx.globalAlpha = alpha * (.05 + .52 * activity);
+    dot(ctx, x, y, .65 + .86 * activity, cyan);
+  }
+
+  // Two windings tangent to the skull.
+  ctx.save();
+  ctx.translate(259, 31);
+  ctx.rotate(.53);
+  ctx.scale(.79, .79);
+  for (const side of [-1, 1]) {
+    for (let band = 0; band < 4; band++) {
+      const r = 12 + 2.55 * band;
+      for (let j = 0; j < 34; j++) {
+        const angle = j * Math.PI / 17;
+        const front = Math.sin(angle);
+        const hot = Math.pow(.5 + .5 * Math.cos(angle - side * 2 * Math.PI * beat), 6);
+        ctx.globalAlpha = alpha * (.63 + .37 * hot);
+        dot(ctx, 21 * side + r * Math.cos(angle), .5 * r * front, 1 + .3 * hot,
+          hot > .65 ? cyan : front < 0 ? blue : indigo);
+      }
+    }
+  }
+  ctx.restore();
+
+  const tx = 235, ty = 68;
+  for (let j = -3; j <= 3; j++) {
+    for (let k = 0; k <= 14; k++) {
+      const t = k / 14;
+      const width = j * (1 - t) * (4 + Math.sin(t * Math.PI));
+      const power = Math.max(0, 1 - Math.abs(beat - .69 - .31 * t) * 8);
+      ctx.globalAlpha = alpha * (.29 + .71 * power);
+      dot(ctx, 259 + (tx - 259) * t + width,
+        31 + (ty - 31) * t + .45 * width, .75 + power * .8, cyan);
+    }
+  }
+  ctx.globalAlpha = alpha;
+  const r = 2.6 + 2 * Math.exp(-beat * 13);
+  dot(ctx, tx, ty, r + 1.6, "#fff");
+  dot(ctx, tx, ty, r, cyan);
 }
 
-function convergence(ctx, t) {
-  const colors = ["#208ec4", "#08b6ab", "#087d87", "#39bca8", "#467cc6"];
-  for (const [i, color] of colors.entries()) {
-    const offset = (i - 2) * 9.5;
-    const ripple = 8 * Math.sin(t * 2.8 - i * .76);
-    const path = new Path2D();
-    path.moveTo(133, 56 + offset + ripple * .4);
-    path.bezierCurveTo(153, 56 + offset + ripple, 162, 56 - ripple, 193, 56);
-    ctx.strokeStyle = color + "84";
-    ctx.lineWidth = 1.35;
-    ctx.stroke(path);
-    trace(ctx, path, 133, 193, (t * 1.18 + i * .54) % 1.6 - .1, color, 2.6);
-  }
-  ctx.strokeStyle = "#158e94";
-  ctx.lineWidth = 1.9;
-  ctx.stroke(new Path2D("M188 50L196 56L188 62"));
-}
-
-function mapping(ctx, t) {
-  // Weave the feature colors into separate atlas regions.
-  const targets = [1, 4, 0, 2, 5, 3];
-  for (const [i, j] of targets.entries()) {
-    const color = palette[i];
-    const from = 56 + (i - 2.5) * 7;
-    const to = 56 + (j - 2.5) * 9;
-    const path = new Path2D();
-    const bend = 7 * Math.sin(t * 1.9 + i);
-    path.moveTo(135, from);
-    path.bezierCurveTo(162 + bend, from, 172 + bend, to, 201, to);
-    ctx.strokeStyle = color + "a0";
-    ctx.lineWidth = 1.4;
-    ctx.stroke(path);
-    const progress = (t / 1.8 + j / targets.length) % 1 * 1.6 - .1;
-    trace(ctx, path, 135, 201, progress, color, 3);
-    const arrival = (progress - 1) * 7;
-    dot(ctx, 201, to, 2 + Math.exp(-arrival * arrival) * 1.5, color);
-  }
-}
-
-function wavefronts(ctx, t) {
-  const phase = t / 1.8 % 1;
-  for (let i = 0; i < 6; i++) {
-    const distance = (i + phase * 6) % 6;
-    const envelope = Math.sin(distance * Math.PI / 6);
-    const y = 9 + distance * 3.4;
-    ctx.beginPath();
-    ctx.ellipse(127 + distance * 11, 56, y * .58, y, 0, -1.06, 1.06);
-    ctx.strokeStyle = i % 2 ? "#966bc3" : "#476ac4";
-    ctx.globalAlpha = envelope * (i % 2 ? .6 : .97);
-    ctx.lineWidth = i % 2 ? 1.7 : 2.9;
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-}
-
-const connectors = [convergence, mapping, wavefronts];
-
-export function mountStages(root, image) {
-  const artwork = new THREE.Texture(image);
-  artwork.needsUpdate = true;
-  const surface = document.createElement("canvas");
-  const gl = surface.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
-  const renderer = gl && new THREE.WebGLRenderer({ canvas: surface, context: gl, alpha: true });
-  if (renderer) {
-    surface.setAttribute("aria-hidden", "true");
-    root.append(surface);
-  }
+export async function mountStages(root) {
+  const frame = root.querySelector(".stage-art");
+  const ctx = document.createElement("canvas").getContext("2d");
+  const cortex = await cortexGeometry();
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+  frame.append(renderer.domElement, ctx.canvas);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(0, 340, 0, -1, 1, 500);
-  camera.position.z = 250;
-  const geometry = new THREE.PlaneGeometry(1, 1, 32, 32);
-  const time = { value: 0 };
-  const diagrams = [network, clusters, stimulation];
-  const rows = [...root.querySelectorAll(".stage-art")].map((canvas, index) => {
+  const camera = new THREE.OrthographicCamera(0, 340, 0, 240, 1, 800);
+  camera.position.z = 400;
+  const weights = new THREE.Vector3(1, 0, 0);
+  const cursor = new THREE.Vector3(170, 120, 0);
+  const target = new THREE.Vector2(170, 120);
+  const center = new THREE.Vector2();
+  const view = new THREE.Matrix3();
+  const rotation = new THREE.Matrix4(), angles = new THREE.Euler();
+  const uniforms = {
+    center: { value: center }, radius: { value: 1 }, view: { value: view },
+    ink: { value: lobes.map(l => new THREE.Color(l.ink).convertLinearToSRGB()) },
+    cursor: { value: cursor }, headYaw: { value: 0 }, beat: { value: 0 },
+    stage: { value: weights }, scale: { value: 1 }, time: { value: 0 }
+  };
+  function surface(geometry, vertexShader, fragmentShader) {
     const material = new THREE.ShaderMaterial({
-      defines: { STAGE: index },
-      uniforms: { time, artwork: { value: artwork } },
-      transparent: true,
-      vertexShader, fragmentShader
+      uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false
     });
-    const tile = new THREE.Mesh(geometry, material);
-    const size = index === 2 ? 106 : 126;
-    tile.scale.setScalar(size);
-    tile.position.x = index === 0 ? 68 : 272;
-    scene.add(tile);
-    return { tile, ctx: canvas.getContext("2d") };
-  });
+    const mesh = new THREE.Points(geometry, material);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  }
+  const head = surface(headGeometry(), headVertex, headFragment);
+  const brain = surface(cortex, cortexVertex, cortexFragment);
+  const overlays = [network, features, control];
 
-  function draw(t) {
-    time.value = t;
-    rows.forEach(({ tile, ctx }, i) => {
-      const turn = i === 2 ? .13 : .34;
-      tile.rotation.y = turn * Math.sin(t * .85 + i * 2);
-      tile.rotation.x = .055 * Math.sin(t * 1.1 + i);
-      ctx.clearRect(0, 0, 340, 112);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      diagrams[i](ctx, t);
-      connectors[i](ctx, t);
-      if (!renderer) {
-        const side = image.naturalHeight;
-        const size = tile.scale.x;
-        ctx.drawImage(image, i * side, 0, side, side, tile.position.x - size / 2, 56 - size / 2, size, size);
-      }
+  const start = weights.clone(), end = weights.clone();
+  let current = 0, transition = 1, time = 0;
+
+  function draw() {
+    uniforms.time.value = time;
+    uniforms.beat.value = (time * 1.12 + .36) % 1;
+    const { x: m, y: a, z: c } = weights;
+    center.set(168 * m + 216 * a + 205 * c, 122 - 32 * c);
+    uniforms.radius.value = 130 * m + 108 * a + 66 * c;
+    const headYaw = .24 + .20 * Math.sin(time * .6) + cursor.z * (cursor.x - 170) * .0012;
+    uniforms.headYaw.value = headYaw;
+    const yaw = (.55 * m + .19 * a) * Math.sin(.79 * time - .53) + headYaw * c;
+    const tilt = .11 * Math.cos(.75 * time) - .17 * m + .03 * c;
+    const follow = cursor.z * (1 - c);
+    angles.set(tilt + (cursor.y - 120) * .0016 * follow,
+      -Math.PI / 2 + yaw + (cursor.x - 170) * .0037 * follow, .1, "ZXY");
+    view.setFromMatrix4(rotation.makeRotationFromEuler(angles));
+    // Our orthographic camera uses top-left coordinates.
+    for (const i of [1, 4, 7]) view.elements[i] *= -1;
+    head.visible = weights.z > .58;
+    renderer.render(scene, camera);
+    ctx.clearRect(0, 0, 340, 240);
+    overlays.forEach((paint, index) => {
+      const strength = weights.getComponent(index);
+      if (strength <= .46) return;
+      ctx.save();
+      ctx.globalAlpha = THREE.MathUtils.smoothstep(strength, .46, .98);
+      paint(ctx, time, uniforms.beat.value, cursor, view);
+      ctx.restore();
     });
-    renderer?.render(scene, camera);
   }
 
   function resize() {
-    const width = root.clientWidth;
-    if (!width) return;
-    const ratio = 340 / width;
-    const density = Math.min(window.devicePixelRatio || 1, 2);
-    renderer?.setPixelRatio(density);
-    renderer?.setSize(width, root.clientHeight, false);
-    camera.bottom = -root.clientHeight * ratio;
-    camera.updateProjectionMatrix();
-    rows.forEach(({ tile, ctx }) => {
-      const canvas = ctx.canvas;
-      tile.position.y = -(canvas.offsetTop + canvas.clientHeight / 2) * ratio;
-      canvas.width = Math.round(width * density);
-      canvas.height = Math.round(112 * width * density / 340);
-      ctx.setTransform(canvas.width / 340, 0, 0, canvas.height / 112, 0, 0);
-    });
-    draw(time.value);
+    if (!frame.clientWidth) return;
+    // Keep even the smallest points antialiased on standard-density screens.
+    const scale = frame.clientWidth / 340 * 2;
+    const w = Math.round(340 * scale), h = Math.round(240 * scale);
+    uniforms.scale.value = scale;
+    renderer.setSize(w, h, false);
+    ctx.canvas.width = w;
+    ctx.canvas.height = h;
+    ctx.setTransform(w / 340, 0, 0, h / 240, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    draw();
   }
 
+  let tracking = false;
+  function point(event) {
+    const rect = frame.getBoundingClientRect();
+    target.x = (event.clientX - rect.left) * 340 / rect.width;
+    target.y = (event.clientY - rect.top) * 240 / rect.height;
+    tracking = true;
+  }
+  function leave() { tracking = false; }
+  function release(event) { if (event.pointerType !== "mouse") leave(); }
+  frame.addEventListener("pointerup", release);
+  frame.addEventListener("pointermove", point);
+  frame.addEventListener("pointerdown", point);
+  frame.addEventListener("pointerleave", leave);
+  frame.addEventListener("pointercancel", leave);
+
   const observer = new ResizeObserver(resize);
-  observer.observe(root);
-  surface.addEventListener("webglcontextrestored", resize);
+  observer.observe(frame);
+  renderer.domElement.addEventListener("webglcontextrestored", resize);
   resize();
   return {
+    get interacting() { return tracking; },
+    select(index, immediate) {
+      if (index === current && !immediate) return;
+      // Keep the current blend when another row is selected mid-transition.
+      start.copy(weights);
+      end.set(0, 0, 0).setComponent(index, 1);
+      current = index;
+      transition = immediate ? 1 : 0;
+      if (immediate) {
+        weights.copy(end);
+        draw();
+      }
+    },
     advance(dt) {
-      draw(time.value + dt);
+      time += dt;
+      cursor.x = THREE.MathUtils.damp(cursor.x, target.x, 12, dt);
+      cursor.y = THREE.MathUtils.damp(cursor.y, target.y, 12, dt);
+      cursor.z = THREE.MathUtils.damp(cursor.z, tracking ? 1 : 0, 7, dt);
+      if (transition < 1) {
+        transition = Math.min(1, transition + dt / 1.05);
+        weights.lerpVectors(start, end, THREE.MathUtils.smoothstep(transition, 0, 1));
+      }
+      draw();
     },
     dispose() {
       observer.disconnect();
-      rows.forEach(({ tile }) => tile.material.dispose());
-      geometry.dispose();
-      artwork.dispose();
-      renderer?.dispose();
+      renderer.domElement.removeEventListener("webglcontextrestored", resize);
+      frame.removeEventListener("pointerup", release);
+      frame.removeEventListener("pointermove", point);
+      frame.removeEventListener("pointerdown", point);
+      frame.removeEventListener("pointerleave", leave);
+      frame.removeEventListener("pointercancel", leave);
+      for (const object of [head, brain]) {
+        object.geometry.dispose();
+        object.material.dispose();
+      }
+      renderer.dispose();
+      renderer.domElement.remove();
+      ctx.canvas.remove();
     }
   };
 }

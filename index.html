@@ -8,6 +8,9 @@
   <meta name="author" content="Junfeng Xia">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://redmao4869.github.io/">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brain-icon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/brain-icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/brain-touch.png">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <meta property="og:type" content="profile">
   <meta property="og:locale" content="en_US">
@@ -17,28 +20,26 @@
   <meta property="og:title" content="Junfeng Xia (夏俊锋) | NeuroAI &amp; Brain Foundation Models | SUSTech">
   <meta property="og:description" content="Academic homepage of Junfeng Xia (夏俊锋), an M.Sc. student at SUSTech interested in NeuroAI and brain foundation models and applying for Fall 2027 Ph.D. programs.">
   <meta property="og:url" content="https://redmao4869.github.io/">
-  <meta property="og:image" content="https://redmao4869.github.io/assets/profile-lighthouse-crab.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1920">
-  <meta property="og:image:height" content="1080">
-  <meta property="og:image:alt" content="Pixel fox resting in a boat beneath a lighthouse at night">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://redmao4869.github.io/assets/profile-snow.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="1343">
+  <meta property="og:image:alt" content="A fox-eared character in a green coat in a snowy forest">
+  <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Junfeng Xia (夏俊锋) | NeuroAI &amp; Brain Foundation Models | SUSTech">
   <meta name="twitter:description" content="Academic homepage of Junfeng Xia (夏俊锋), an M.Sc. student at SUSTech interested in NeuroAI and brain foundation models and applying for Fall 2027 Ph.D. programs.">
-  <meta name="twitter:image" content="https://redmao4869.github.io/assets/profile-lighthouse-crab.png">
-  <meta name="twitter:image:alt" content="Pixel fox resting in a boat beneath a lighthouse at night">
+  <meta name="twitter:image" content="https://redmao4869.github.io/assets/profile-snow.jpg">
+  <meta name="twitter:image:alt" content="A fox-eared character in a green coat in a snowy forest">
   <script type="importmap">
     {
       "imports": {
-        "three": "./assets/vendor/three-0.160.1/three.module.min.js",
-        "three/addons/": "./assets/vendor/three-0.160.1/"
+        "three": "./assets/vendor/three-0.160.1/three.module.min.js"
       }
     }
   </script>
-  <link rel="preload" href="assets/models/brain-display.glb" as="fetch" crossorigin fetchpriority="high">
+  <link rel="preload" href="assets/models/brain-digits.bin" as="fetch" crossorigin fetchpriority="high">
   <link rel="modulepreload" href="assets/vendor/three-0.160.1/three.module.min.js">
-  <link rel="modulepreload" href="assets/vendor/three-0.160.1/loaders/GLTFLoader.js">
-  <link rel="modulepreload" href="assets/vendor/three-0.160.1/utils/BufferGeometryUtils.js">
+  <link rel="modulepreload" href="scripts/binary-brain.mjs">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="2b5f8657-4826-45c9-9a0d-40c84a0e6112"></script>
   <script type="module">
     import { site } from "./scripts/goatcounter.mjs";
@@ -57,7 +58,7 @@
       "name": "Junfeng Xia",
       "alternateName": "夏俊锋",
       "url": "https://redmao4869.github.io/",
-      "image": "https://redmao4869.github.io/assets/profile-lighthouse-crab.png",
+      "image": "https://redmao4869.github.io/assets/profile-snow.jpg",
       "email": "mailto:maoofiu@gmail.com",
       "affiliation": {
         "@type": "CollegeOrUniversity",
@@ -547,8 +548,17 @@
       display: block;
       width: 100%;
       aspect-ratio: 1;
-      object-fit: cover;
+      overflow: hidden;
       border-radius: 8px;
+    }
+
+    .avatar img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 11%;
+      transform: scale(1.5);
     }
 
     .profile h1 {
@@ -636,10 +646,12 @@
       aspect-ratio: 1.16;
       opacity: 1;
       background: transparent;
-      filter: drop-shadow(0 16px 24px rgba(32, 35, 38, 0.22)) drop-shadow(0 0 16px rgba(38, 125, 255, 0.22));
-      pointer-events: none;
+      cursor: grab;
+      touch-action: pan-y pinch-zoom;
       transition: opacity 260ms ease;
     }
+
+    .intro-brain:active { cursor: grabbing; }
 
     .intro-brain.brain-model-hidden {
       opacity: 0;
@@ -882,7 +894,7 @@
 
     .research-overview {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(270px, 31%);
+      grid-template-columns: minmax(0, 1fr) minmax(286px, 31%);
       gap: 3%;
       align-items: center;
       margin-top: 18px;
@@ -893,13 +905,21 @@
     }
 
     .research-stages {
-      position: relative;
       width: 100%;
-      max-width: 370px;
+      max-width: 390px;
       justify-self: center;
+      min-width: 0;
     }
 
-    .research-stages > canvas {
+    .stage-art {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 340 / 240;
+      margin-bottom: 14px;
+    }
+
+    .stage-art img,
+    .stage-art canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -907,65 +927,72 @@
       pointer-events: none;
     }
 
+    .stage-art img {
+      object-fit: cover;
+      object-position: center var(--frame, 0%);
+    }
+
+    .research-stages.is-rendered .stage-art img {
+      display: none;
+    }
+
     .research-concepts {
-      list-style: none;
       margin: 0;
       padding: 0;
-      display: grid;
-      gap: 20px;
-      line-height: 1.35;
-      text-align: center;
+      list-style: none;
     }
 
-    .research-concepts h3 {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 0;
-      color: #087d78;
-      font-size: 17px;
-      font-weight: 600;
-    }
+    .research-concepts li { --accent: #047d79; }
+    .research-concepts li:nth-child(2) { --accent: #245d9b; }
+    .research-concepts li:nth-child(3) { --accent: #75418c; }
 
-    .research-concepts h3::before,
-    .research-concepts h3::after {
-      content: "";
-      height: 1px;
-      flex: 1;
-      background: currentColor;
-      opacity: 0.22;
-    }
-
-    .research-concepts li:nth-child(2) h3 { color: #245d9b; }
-    .research-concepts li:nth-child(3) h3 { color: #75418c; }
-
-    .stage-art {
+    .research-step {
       display: block;
+      position: relative;
+      box-sizing: border-box;
       width: 100%;
-      aspect-ratio: 340 / 112;
-      height: auto;
+      padding: 14px 0 14px 32px;
+      border: 0;
+      border-top: 1px solid var(--line);
+      background: none;
+      font: inherit;
+      line-height: 1.35;
+      text-align: left;
+      color: #57616e;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .stage-caption {
-      display: flex;
-      justify-content: space-between;
-      color: #44505c;
-      font-size: 14px;
+    .research-step strong {
+      font-size: 16px;
+      color: var(--accent);
     }
 
-    .stage-caption span {
-      width: 40%;
+    .research-step strong span {
+      position: absolute;
+      left: 0;
+      top: 17px;
+      font: 500 13px/1.3 ui-monospace, Consolas, monospace;
     }
 
-    /* Each row shows its own first frame until the canvases have been drawn. */
-    .research-stages:not(.is-rendered) .stage-art {
-      background-image: url("assets/research-first-frame.webp");
-      background-size: 100% 300%;
-      background-repeat: no-repeat;
+    .stage-pair {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 15px;
     }
 
-    .research-concepts li:nth-child(2) .stage-art { background-position: center; }
-    .research-concepts li:nth-child(3) .stage-art { background-position: bottom; }
+    .research-step:hover, .research-step:focus-visible,
+    .research-step[aria-pressed="true"] {
+      color: var(--accent);
+    }
+
+    .research-step[aria-pressed="true"] {
+      border-color: currentColor;
+      box-shadow: inset 0 1px currentColor;
+    }
 
     @media (max-width: 840px) {
       .research-overview {
@@ -2023,7 +2050,9 @@
     <div class="content">
       <section class="intro" id="about">
         <div class="profile">
-          <img class="avatar" src="assets/profile-lighthouse-crab.png" alt="Pixel fox resting beneath a lighthouse at night">
+          <div class="avatar">
+            <img src="assets/profile-snow.jpg" width="960" height="1343" alt="A fox-eared character in a green coat in a snowy forest">
+          </div>
           <div class="profile-info">
             <h1>Junfeng Xia <span class="cn-name">夏俊锋</span></h1>
             <p class="role">M.Sc. Student in Electronic Science and Technology<br>Southern University of Science and Technology</p>
@@ -2126,21 +2155,27 @@
             </a>
           </figure>
           <div class="research-stages">
+            <div class="stage-art" aria-hidden="true">
+              <img src="assets/research-digital.webp" alt="" width="425" height="900" loading="lazy">
+            </div>
             <ol class="research-concepts" aria-label="Research stages">
               <li>
-                <h3>Modeling</h3>
-                <canvas class="stage-art" width="340" height="112" aria-hidden="true"></canvas>
-                <div class="stage-caption"><span>Brain signals</span><span>Neural network</span></div>
+                <button type="button" class="research-step" aria-pressed="true">
+                  <strong><span aria-hidden="true">01</span>Modeling</strong>
+                  <span class="stage-pair"><span>Brain signals</span><span aria-hidden="true">&rarr;</span><span>Neural network</span></span>
+                </button>
               </li>
               <li>
-                <h3>Understanding</h3>
-                <canvas class="stage-art" width="340" height="112" aria-hidden="true"></canvas>
-                <div class="stage-caption"><span>Feature space</span><span>Brain atlas</span></div>
+                <button type="button" class="research-step" aria-pressed="false">
+                  <strong><span aria-hidden="true">02</span>Understanding</strong>
+                  <span class="stage-pair"><span>Feature space</span><span aria-hidden="true">&rarr;</span><span>Brain atlas</span></span>
+                </button>
               </li>
               <li>
-                <h3>Controlling</h3>
-                <canvas class="stage-art" width="340" height="112" aria-hidden="true"></canvas>
-                <div class="stage-caption"><span>Pulse trains</span><span>Targeted TMS</span></div>
+                <button type="button" class="research-step" aria-pressed="false">
+                  <strong><span aria-hidden="true">03</span>Controlling</strong>
+                  <span class="stage-pair"><span>Pulse trains</span><span aria-hidden="true">&rarr;</span><span>Targeted TMS</span></span>
+                </button>
               </li>
             </ol>
           </div>
@@ -2729,18 +2764,35 @@
       let stagesVisible = false;
       let stageObserver;
       let warmupObserver;
+      let concept = 0;
+      let elapsed = 0;
+      let hovering = false;
+      const concepts = [...research.querySelectorAll(".research-step")];
+      const selectConcept = index => {
+        elapsed = 0;
+        concept = index;
+        concepts.forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+        research.style.setProperty("--frame", (100 * index / (concepts.length - 1)) + "%");
+        stages?.select(index, isPaused());
+      };
+      concepts.forEach((button, i) => {
+        button.addEventListener("pointerenter", event => {
+          if (event.pointerType !== "mouse") return;
+          hovering = true;
+          selectConcept(i);
+        });
+        button.addEventListener("pointerleave", () => { hovering = false; });
+        button.addEventListener("click", () => selectConcept(i));
+      });
+
       async function prepareStages() {
-        const image = new Image();
-        image.src = "assets/research-concepts.webp";
         try {
-          const [{ mountStages }] = await Promise.all([
-            import("./scripts/research-stages.mjs"),
-            image.decode()
-          ]);
-          stages = await mountStages(research, image);
+          const { mountStages } = await import("./scripts/research-stages.mjs");
+          stages = await mountStages(research);
+          stages.select(concept, true);
           research.classList.add("is-rendered");
         } catch (error) {
-          console.warn("Keeping the research illustrations on their first frame.", error);
+          console.warn("Using the static research illustrations.", error);
         }
       }
       if ("IntersectionObserver" in window) {
@@ -2765,11 +2817,8 @@
         stages?.dispose();
       });
 
-      Promise.all([
-        import("three"),
-        import("three/addons/loaders/GLTFLoader.js")
-      ])
-        .then(([THREE, { GLTFLoader }]) => {
+      import("three")
+        .then(THREE => {
           const renderer = new THREE.WebGLRenderer({
             canvas,
             antialias: true,
@@ -2785,293 +2834,11 @@
           const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
           camera.position.set(0, 0, 11);
 
-          const brainRenderer = new THREE.WebGLRenderer({
-            canvas: brainCanvas,
-            antialias: true,
-            alpha: true,
-            powerPreference: "low-power"
-          });
-          brainRenderer.setClearColor(0x000000, 0);
-          brainRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-          brainRenderer.outputColorSpace = THREE.SRGBColorSpace;
-          brainRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-          brainRenderer.toneMappingExposure = 0.92;
-
-          const brainScene = new THREE.Scene();
-          const brainCamera = new THREE.PerspectiveCamera(32, 1, 0.01, 100);
-          brainCamera.position.set(0, 0.05, 5.25);
-
-          const brain = new THREE.Group();
-          brainScene.add(brain);
-
-          brainScene.add(new THREE.HemisphereLight(0xffffff, 0x94c5df, 1.55));
-          const brainKeyLight = new THREE.DirectionalLight(0xffffff, 3.1);
-          brainKeyLight.position.set(3.2, 4.3, 5.4);
-          brainScene.add(brainKeyLight);
-          const brainRimLight = new THREE.DirectionalLight(0xd9dde0, 1.7);
-          brainRimLight.position.set(-4.2, 1.2, -3.2);
-          brainScene.add(brainRimLight);
-          const brainSignalLight = new THREE.PointLight(0x217bff, 2.7, 8);
-          brainSignalLight.position.set(1.7, 0.4, 2.5);
-          brainScene.add(brainSignalLight);
-          const brainSignalLightBack = new THREE.PointLight(0x32a4ff, 1.8, 7);
-          brainSignalLightBack.position.set(-1.8, -0.35, -2.2);
-          brainScene.add(brainSignalLightBack);
-
-          let brainReady = false;
-          let brainIsVisible = false;
-          let brainLoadedAt = performance.now() / 1000;
-          let brainSignalPointMaterial = null;
-          let brainSignalHaloMaterial = null;
-          let brainSignalLineMaterial = null;
-          const brainCortexMaterials = [];
-          const brainSignalHotspots = [];
-
-          const gltfLoader = new GLTFLoader();
-          gltfLoader.load("assets/models/brain-display.glb", (gltf) => {
-            const model = gltf.scene;
-            const modelBox = new THREE.Box3().setFromObject(model);
-            const modelSize = modelBox.getSize(new THREE.Vector3());
-            const modelCenter = modelBox.getCenter(new THREE.Vector3());
-            const modelHolder = new THREE.Group();
-            const longestSide = Math.max(modelSize.x, modelSize.y, modelSize.z);
-
-            model.position.sub(modelCenter);
-            modelHolder.add(model);
-            modelHolder.scale.setScalar(3.2 / longestSide);
-            brain.add(modelHolder);
-
-            const brainMeshes = [];
-            model.traverse((child) => {
-              if (!child.isMesh) return;
-              const meshName = child.name.toLowerCase();
-              child.geometry.computeVertexNormals();
-              const isCerebellum = meshName.includes("cerebell");
-              const isBrainstem = meshName.includes("pons") || meshName.includes("medulla") || meshName.includes("stem");
-              const material = new THREE.MeshStandardMaterial({
-                color: isCerebellum ? 0x93bed3 : isBrainstem ? 0x9bc6dc : 0xb1ddf2,
-                emissive: 0x81bcd3,
-                emissiveIntensity: 0.15,
-                roughness: 0.54,
-                metalness: 0.08
-              });
-              if (meshName === "unified-cortex" && child.geometry.getAttribute("_curvature")) {
-                material.onBeforeCompile = (shader) => {
-                  shader.uniforms.brainTime = { value: 0 };
-                  shader.vertexShader = shader.vertexShader
-                    .replace(
-                      "#include <common>",
-                      "#include <common>\nattribute float _curvature;\nvarying float vBrainCurvature;\nvarying vec3 vBrainPosition;"
-                    )
-                    .replace(
-                      "#include <begin_vertex>",
-                      "#include <begin_vertex>\nvBrainCurvature = _curvature;\nvBrainPosition = position;"
-                    );
-                  shader.fragmentShader = shader.fragmentShader
-                    .replace(
-                      "#include <common>",
-                      "#include <common>\nuniform float brainTime;\nvarying float vBrainCurvature;\nvarying vec3 vBrainPosition;"
-                    )
-                    .replace(
-                      "#include <emissivemap_fragment>",
-                      `#include <emissivemap_fragment>
-                      float sulcus = smoothstep(0.07, 0.34, -vBrainCurvature);
-                      float activityA = 0.5 + 0.5 * sin(brainTime * 1.45 + vBrainPosition.x * 0.052 - vBrainPosition.y * 0.031);
-                      float activityB = 0.5 + 0.5 * sin(brainTime * 1.08 - vBrainPosition.z * 0.061 + vBrainPosition.y * 0.024);
-                      float travelingSignal = smoothstep(0.34, 0.92, activityA * activityB);
-                      float signalStrength = sulcus * travelingSignal * 1.42;
-                      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.09, 0.42), clamp(signalStrength * 0.54, 0.0, 0.76));
-                      totalEmissiveRadiance += vec3(0.005, 0.18, 1.0) * signalStrength * 4.6;`
-                    );
-                  material.userData.shader = shader;
-                };
-                material.customProgramCacheKey = () => "brain-cortex-curvature-v1";
-                brainCortexMaterials.push(material);
-              }
-              child.material = material;
-              brainMeshes.push(child);
-            });
-
-            brain.updateMatrixWorld(true);
-            const pointPositions = [];
-            const pointPhases = [];
-            const linePositions = [];
-            const linePhases = [];
-            const vertex = new THREE.Vector3();
-            const edgeStart = new THREE.Vector3();
-            const edgeEnd = new THREE.Vector3();
-
-            brainMeshes.forEach((mesh, meshIndex) => {
-              const positions = mesh.geometry.attributes.position;
-              const isCortex = mesh.name.toLowerCase() === "unified-cortex";
-              const curvature = mesh.geometry.getAttribute("_curvature");
-              const pointTarget = isCortex ? 920 : 230;
-              const pointStep = Math.max(1, Math.floor(positions.count / pointTarget));
-              for (let index = meshIndex % pointStep; index < positions.count; index += pointStep) {
-                if (isCortex && curvature && -curvature.getX(index) < 0.09) continue;
-                vertex.fromBufferAttribute(positions, index).applyMatrix4(mesh.matrixWorld);
-                pointPositions.push(vertex.x, vertex.y, vertex.z);
-                pointPhases.push(vertex.x * 2.35 + vertex.y * 1.65 - vertex.z * 1.4);
-              }
-
-              const indices = mesh.geometry.index;
-              if (!indices) return;
-              const triangleCount = indices.count / 3;
-              const lineTarget = isCortex ? 1650 : 360;
-              const triangleStep = Math.max(1, Math.floor(triangleCount / lineTarget));
-              for (let triangle = meshIndex % triangleStep; triangle < triangleCount; triangle += triangleStep) {
-                const triangleOffset = triangle * 3;
-                const edgeOffset = triangle % 3;
-                const firstIndex = indices.getX(triangleOffset + edgeOffset);
-                const secondIndex = indices.getX(triangleOffset + ((edgeOffset + 1) % 3));
-                if (isCortex && curvature) {
-                  const edgeCurvature = -(curvature.getX(firstIndex) + curvature.getX(secondIndex)) * 0.5;
-                  if (edgeCurvature < 0.075) continue;
-                }
-                edgeStart.fromBufferAttribute(positions, firstIndex).applyMatrix4(mesh.matrixWorld);
-                edgeEnd.fromBufferAttribute(positions, secondIndex).applyMatrix4(mesh.matrixWorld);
-                linePositions.push(edgeStart.x, edgeStart.y, edgeStart.z, edgeEnd.x, edgeEnd.y, edgeEnd.z);
-                const phase = (edgeStart.x + edgeEnd.x) * 1.55 + (edgeStart.y + edgeEnd.y) * 1.15 - (edgeStart.z + edgeEnd.z) * 0.9;
-                linePhases.push(phase, phase);
-              }
-            });
-
-            const pointGeometry = new THREE.BufferGeometry();
-            pointGeometry.setAttribute("position", new THREE.Float32BufferAttribute(pointPositions, 3));
-            pointGeometry.setAttribute("phase", new THREE.Float32BufferAttribute(pointPhases, 1));
-            brainSignalPointMaterial = new THREE.ShaderMaterial({
-              uniforms: { time: { value: 0 } },
-              vertexShader: `
-                attribute float phase;
-                uniform float time;
-                varying float vPulse;
-
-                void main() {
-                  float wave = 0.5 + 0.5 * sin(time * 2.25 + phase);
-                  vPulse = pow(wave, 3.0);
-                  vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
-                  gl_PointSize = (2.8 + 7.2 * vPulse) * (4.8 / max(2.0, -viewPosition.z));
-                  gl_Position = projectionMatrix * viewPosition;
-                }
-              `,
-              fragmentShader: `
-                varying float vPulse;
-
-                void main() {
-                  float distanceFromCenter = length(gl_PointCoord - vec2(0.5));
-                  float alpha = smoothstep(0.5, 0.08, distanceFromCenter) * (0.24 + 0.76 * vPulse);
-                  gl_FragColor = vec4(0.03, 0.42, 1.0, alpha);
-                }
-              `,
-              transparent: true,
-              depthWrite: false,
-              blending: THREE.AdditiveBlending
-            });
-            brain.add(new THREE.Points(pointGeometry, brainSignalPointMaterial));
-
-            brainSignalHaloMaterial = new THREE.ShaderMaterial({
-              uniforms: { time: { value: 0 } },
-              vertexShader: `
-                attribute float phase;
-                uniform float time;
-                varying float vPulse;
-
-                void main() {
-                  float wave = 0.5 + 0.5 * sin(time * 2.25 + phase);
-                  vPulse = pow(wave, 2.4);
-                  vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
-                  gl_PointSize = (8.0 + 18.0 * vPulse) * (4.8 / max(2.0, -viewPosition.z));
-                  gl_Position = projectionMatrix * viewPosition;
-                }
-              `,
-              fragmentShader: `
-                varying float vPulse;
-
-                void main() {
-                  float distanceFromCenter = length(gl_PointCoord - vec2(0.5));
-                  float halo = exp(-distanceFromCenter * distanceFromCenter * 10.0);
-                  gl_FragColor = vec4(0.0, 0.31, 1.0, halo * (0.018 + 0.16 * vPulse));
-                }
-              `,
-              transparent: true,
-              depthWrite: false,
-              blending: THREE.AdditiveBlending
-            });
-            brain.add(new THREE.Points(pointGeometry, brainSignalHaloMaterial));
-
-            const lineGeometry = new THREE.BufferGeometry();
-            lineGeometry.setAttribute("position", new THREE.Float32BufferAttribute(linePositions, 3));
-            lineGeometry.setAttribute("phase", new THREE.Float32BufferAttribute(linePhases, 1));
-            brainSignalLineMaterial = new THREE.ShaderMaterial({
-              uniforms: { time: { value: 0 } },
-              vertexShader: `
-                attribute float phase;
-                uniform float time;
-                varying float vPulse;
-
-                void main() {
-                  float wave = 0.5 + 0.5 * sin(time * 1.8 + phase);
-                  vPulse = pow(wave, 4.0);
-                  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-                }
-              `,
-              fragmentShader: `
-                varying float vPulse;
-
-                void main() {
-                  gl_FragColor = vec4(0.02, 0.36, 1.0, 0.1 + 0.88 * vPulse);
-                }
-              `,
-              transparent: true,
-              depthWrite: false,
-              blending: THREE.AdditiveBlending
-            });
-            brain.add(new THREE.LineSegments(lineGeometry, brainSignalLineMaterial));
-
-            const hotspotCanvas = document.createElement("canvas");
-            hotspotCanvas.width = 96;
-            hotspotCanvas.height = 96;
-            const hotspotContext = hotspotCanvas.getContext("2d");
-            const hotspotGradient = hotspotContext.createRadialGradient(48, 48, 2, 48, 48, 46);
-            hotspotGradient.addColorStop(0, "rgba(255,255,255,1)");
-            hotspotGradient.addColorStop(0.12, "rgba(78,184,255,0.95)");
-            hotspotGradient.addColorStop(0.42, "rgba(29,112,255,0.42)");
-            hotspotGradient.addColorStop(1, "rgba(0,73,255,0)");
-            hotspotContext.fillStyle = hotspotGradient;
-            hotspotContext.fillRect(0, 0, 96, 96);
-            const hotspotTexture = new THREE.CanvasTexture(hotspotCanvas);
-            const hotspotPositions = [
-              [-1.02, 0.54, 0.78, 0.54],
-              [-0.28, -0.48, 0.94, 0.66],
-              [0.55, 0.72, 0.84, 0.62],
-              [1.2, 0.08, 0.34, 0.5],
-              [0.78, -0.55, -0.05, 0.58],
-              [-0.82, -0.34, -0.62, 0.48]
-            ];
-            hotspotPositions.forEach(([x, y, z, baseScale], index) => {
-              const hotspotMaterial = new THREE.SpriteMaterial({
-                map: hotspotTexture,
-                color: 0x289aff,
-                transparent: true,
-                opacity: 0.34,
-                depthWrite: false,
-                depthTest: true,
-                blending: THREE.AdditiveBlending
-              });
-              const hotspot = new THREE.Sprite(hotspotMaterial);
-              hotspot.position.set(x, y, z);
-              hotspot.scale.setScalar(baseScale);
-              hotspot.userData.baseScale = baseScale;
-              hotspot.userData.phase = index * 1.07;
-              brain.add(hotspot);
-              brainSignalHotspots.push(hotspot);
-            });
-
-            brain.rotation.set(-0.06, -0.7, 0);
-            brainReady = true;
-            brainLoadedAt = performance.now() / 1000;
-            resize();
-          }, undefined, disableBrain);
+          let brain;
+          import("./scripts/binary-brain.mjs")
+            .then(({ mountBrain }) => mountBrain(brainCanvas))
+            .then(instance => { brain = instance; })
+            .catch(disableBrain);
 
           const neuronCount = 92;
           const neuronPositions = new Float32Array(neuronCount * 3);
@@ -3128,27 +2895,7 @@
             renderer.setSize(width, height, false);
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
-
-            const brainWidth = Math.round(brainCanvas.clientWidth);
-            const brainHeight = Math.round(brainCanvas.clientHeight);
-            if (brainWidth > 0 && brainHeight > 0) {
-              brainRenderer.setSize(brainWidth, brainHeight, false);
-              brainCamera.aspect = brainWidth / brainHeight;
-              brainCamera.updateProjectionMatrix();
-            }
-            updateBrainVisibility();
             renderer.render(scene, camera);
-            if (brainIsVisible) brainRenderer.render(brainScene, brainCamera);
-          };
-
-          const updateBrainVisibility = () => {
-            const rect = brainCanvas.getBoundingClientRect();
-            const wasVisible = brainIsVisible;
-            brainIsVisible = brainReady && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight
-              && !brainRenderer.getContext().isContextLost();
-            brain.visible = brainIsVisible;
-            if (!wasVisible && brainIsVisible && isPaused()) brainRenderer.render(brainScene, brainCamera);
-            if (brainReady) brainCanvas.classList.toggle("brain-model-hidden", !brainIsVisible);
           };
 
           const updateConnections = () => {
@@ -3184,8 +2931,14 @@
 
             const delta = Math.min((time - lastTime) / 1000, 0.08);
             lastTime = time;
-            const elapsed = time / 1000;
-            if (stagesVisible) stages?.advance(delta);
+            brain?.advance(delta, pointer);
+            if (stagesVisible && stages) {
+              if (!hovering && !stages.interacting) elapsed += delta;
+              if (elapsed >= 5 && !research.querySelector("button:focus-visible")) {
+                selectConcept((concept + 1) % concepts.length);
+              }
+              stages.advance(delta);
+            }
 
             for (let index = 0; index < neuronCount; index += 1) {
               const offset = index * 3;
@@ -3203,48 +2956,21 @@
             neuronAttribute.needsUpdate = true;
             updateConnections();
 
-            if (brainReady) {
-              const brainElapsed = Math.max(0, elapsed - brainLoadedAt);
-              brain.rotation.x = -0.06 + pointer.y * 0.04 + Math.sin(brainElapsed * 0.4) * 0.07;
-              brain.rotation.y = brainElapsed * 0.22 - 0.7 + pointer.x * 0.08;
-              brain.rotation.z = Math.sin(brainElapsed * 0.28) * 0.025;
-              brainSignalPointMaterial.uniforms.time.value = brainElapsed;
-              brainSignalHaloMaterial.uniforms.time.value = brainElapsed;
-              brainSignalLineMaterial.uniforms.time.value = brainElapsed;
-              brainCortexMaterials.forEach((material) => {
-                if (material.userData.shader) material.userData.shader.uniforms.brainTime.value = brainElapsed;
-              });
-              brainSignalLight.intensity = 2.3 + Math.sin(brainElapsed * 2.15) * 0.7;
-              brainSignalLightBack.intensity = 1.5 + Math.sin(brainElapsed * 1.75 + 1.2) * 0.5;
-              brainSignalHotspots.forEach((hotspot) => {
-                const pulse = 0.5 + 0.5 * Math.sin(brainElapsed * 1.9 + hotspot.userData.phase);
-                const scale = hotspot.userData.baseScale * (0.84 + pulse * 0.34);
-                hotspot.scale.setScalar(scale);
-                hotspot.material.opacity = 0.16 + pulse * 0.42;
-              });
-            }
             camera.position.x += (pointer.x * 0.12 - camera.position.x) * 0.025;
             camera.position.y += (-pointer.y * 0.08 - camera.position.y) * 0.025;
             renderer.render(scene, camera);
-            if (brainIsVisible) brainRenderer.render(brainScene, brainCamera);
           };
 
           renderStatic = () => {
+            if (isPaused()) stages?.select(concept, true);
             updateConnections();
             renderer.render(scene, camera);
-            if (brainReady && brainIsVisible) brainRenderer.render(brainScene, brainCamera);
           };
 
-          brainCanvas.addEventListener("webglcontextlost", updateBrainVisibility);
-          brainCanvas.addEventListener("webglcontextrestored", resize);
           window.addEventListener("pageshow", (event) => {
             if (event.persisted) resize();
           });
           window.addEventListener("resize", resize, { passive: true });
-          window.addEventListener("scroll", updateBrainVisibility, { passive: true });
-
-          const brainResizeObserver = new ResizeObserver(resize);
-          brainResizeObserver.observe(brainCanvas);
 
           resize();
           updateConnections();
@@ -3254,9 +2980,8 @@
           window.addEventListener("pagehide", (event) => {
             if (event.persisted) return;
             window.cancelAnimationFrame(animationFrame);
-            brainResizeObserver.disconnect();
+            brain?.dispose();
             renderer.dispose();
-            brainRenderer.dispose();
           });
         })
         .catch(() => {

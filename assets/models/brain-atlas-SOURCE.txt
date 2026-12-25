@@ -10,4 +10,18 @@ Downloaded: 2026-10-26
 
 Homepage variant: brain-display.glb (glTF-Transform 4.5.1, same CC0 data).
 Retains only cerebellum, brain-stem and unified-cortex, with the original
-indices, POSITION and _CURVATURE. The page recomputes normals at load time.
+indices, POSITION and _CURVATURE.
+
+Homepage point cloud: brain-digits.bin. Sampled from brain-display.glb using
+node scripts/sample-brain.mjs (Node 24). Each point encodes a position,
+curvature and exposed sides for the rotating binary brain.
+
+Earlier preview: brain-depth.bin. The same sampling script rasterizes the
+frontmost lateral surface of brain-display.glb to a 180 x 144 byte grid
+for the finer animated cortical points. No textures or faces are included.
+
+Research Line: brain-surface.bin. Run node scripts/sample-constellation.mjs
+with Node 24 to sample the outer cortex, cerebellum and brain stem of the
+local brain-atlas.glb. Each record stores xyz, a normal, exposure, a coarse
+anatomical label and two illustrative spatial cluster IDs. The clusters,
+connections and stimulation are schematic, not measured activation maps.

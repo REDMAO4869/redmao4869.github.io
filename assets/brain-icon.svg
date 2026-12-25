@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Binary brain</title>
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="9" y1="16" x2="54" y2="49">
+      <stop stop-color="#009589"/>
+      <stop offset=".5" stop-color="#2359b8"/>
+      <stop offset="1" stop-color="#923eaa"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#ink)">
+    <path d="M34 45c3 8 7 13 12 15l3-5-5-10z"/>
+    <path d="M39 45c2 8 13 11 18 3 2-3 2-7 1-10z"/>
+    <path d="M15 43C7 45 1 40 1 33c0-4 2-8 5-10 0-6 5-11 11-11 3-5 9-7 15-5 6-3 13-1 16 4 6 0 11 5 11 11 6 6 5 16-2 19-4 2-10 1-15 2-5 1-10 7-17 7-5 0-9-3-10-7Z"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="3" d="M17 11q0 5 4 6M33 6q-4 3-3 8M48 10q-5 0-7 5M60 22q-6 0-8 5M5 22q5-2 8 2M14 44q-1-5 2-8M57 42q-4 0-6-4M32 49q4-6 10-6"/>
+    <path stroke-width="4.5" d="M20 26a5.5 5.5 0 0 1 11 0v6a5.5 5.5 0 0 1-11 0zM38 25l6-4v16m-5 0h10"/>
+  </g>
+</svg>
