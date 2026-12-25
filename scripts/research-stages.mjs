@@ -4,13 +4,14 @@ import { digitGLSL } from "./binary-brain.mjs";
 // Regions follow the weights of the local atlas. Connections, pulses and
 // activities are illustrative, not observations from an experiment.
 const lobes = [
-  { ink: "#00ada7", center: [-.72, -.11], feature: [23, 78] },
-  { ink: "#71c6ee", center: [-.18, -.44], feature: [76, 42] },
-  { ink: "#294fbf", center: [.42, -.42], feature: [86, 81] },
-  { ink: "#0a8bdd", center: [-.03, .23], feature: [42, 124] },
-  { ink: "#7465d9", center: [.78, .15], feature: [33, 169] },
-  { ink: "#04688d", center: [.45, .5], feature: [85, 188] }
+  { ink: "#00a787", site: new THREE.Vector3(.42, .10, .67), feature: [23, 78] },
+  { ink: "#703ec9", site: new THREE.Vector3(.49, .41, .21), feature: [76, 42] },
+  { ink: "#009ad9", site: new THREE.Vector3(.43, .41, -.43), feature: [86, 81] },
+  { ink: "#2151bc", site: new THREE.Vector3(.57, -.22, .07), feature: [42, 124] },
+  { ink: "#aa49b9", site: new THREE.Vector3(.33, -.15, -.81), feature: [33, 169] },
+  { ink: "#006077", site: new THREE.Vector3(.34, -.51, -.43), feature: [85, 188] }
 ];
+const featureRate = .41, featureStagger = .31;
 
 async function cortexGeometry() {
   const response = await fetch(new URL("../assets/models/brain-surface.bin", import.meta.url));
@@ -46,6 +47,7 @@ const cortexVertex = `
   uniform vec3 stage, cursor, ink[6];
   uniform float time, scale, beat;
   uniform vec2 center;
+  uniform sampler2D regionMap;
   uniform float radius;
   uniform mat3 view;
   attribute vec4 label;
@@ -53,9 +55,11 @@ const cortexVertex = `
   varying vec4 tint;
   varying float pixel, glyph;
 
-  vec3 colorOf(float zone) {
-    return ink[int(mod(17. * zone + floor(zone * .22), 6.))];
+  bool differentRegion(vec2 uv, float region) {
+    float id = texture2D(regionMap, uv).r;
+    return id > .01 && abs(id - region) > .05;
   }
+
   void main() {
     vec3 p = view * position;
     vec3 n = view * normal;
@@ -67,20 +71,17 @@ const cortexVertex = `
     float key = .21 * light + .4 * nearSide + .39 * ridge;
     float band = position.y - .24 * position.z + .54 * sin(time * 1.48 + .28);
     float scan = exp(-109. * band * band);
-    float level = smoothstep(-.5, .5, sin(time * 1.16 - position.z * 1.4 + .8));
-    vec3 atlas = mix(colorOf(label.z), colorOf(label.w), level);
+    int region = int(label.y);
     vec3 blue = vec3(.05,.24,.76);
     vec3 aqua = vec3(.0,.68,.67);
     vec3 base = mix(aqua, blue, smoothstep(-.93, .52, p.x));
     base = mix(base, vec3(.36,.23,.73), smoothstep(.15,1.,p.x + .58 * p.y));
-    vec3 color = mix(base, mix(atlas, ink[int(label.y)], .84), stage.y);
+    vec3 color = mix(base, ink[region], stage.y);
 
-    // Offset whole parcels together so they stay legible through a transition.
+    // Disperse subgroups only in transit; hold the anatomical labels together.
     float phase = label.z * 2.4;
     float drift = sin(phase + time * 2.);
-    float gap = (.5 + .5 * sin(1.16 * time + .8)) * stage.y;
-    p.xy *= 1. + .016 * scan + .028 * gap * drift;
-    p.xy += .027 * gap * vec2(cos(phase), sin(phase));
+    p.xy *= 1. + .016 * scan * (1. - stage.y);
     p.xy = p.xy * radius + center;
     p.xy += fly * vec2(23. * cos(phase), 20. * drift);
     vec2 d = p.xy - cursor.xy;
@@ -89,15 +90,19 @@ const cortexVertex = `
     float r = length(p.xy - vec2(235.,68.)) + 6. * p.z;
     float t = (r - 73. * beat) / 7.;
     float field = min(1., exp(-t * t) * (1. - beat) + exp(-r * .07));
-    float energy = max(focus, max(scan * stage.x, field * stage.z));
+    // Pulse the destination label as its feature packet reaches the surface.
+    float arrival = cos(6.283185 * (time * ${featureRate} + ${featureStagger} * label.y - .05));
+    float response = .45 * smoothstep(.73, 1., arrival) * stage.y;
+    float energy = max(max(focus, response), max(scan * stage.x, field * stage.z));
 
     vec3 rgb = color * (.67 + .39 * key);
     rgb = mix(rgb, vec3(.0,.69,.62), field * stage.z);
-    float alpha = .31 + .45 * key + .23 * seed + .10 * stage.y;
+    float alpha = .31 + .45 * key + .23 * seed + .24 * stage.y;
     float depth = smoothstep(-.06, .45, p.z);
     float visibility = .20 + .80 * depth + .09 * scan * stage.x;
+    visibility = mix(visibility, smoothstep(-.10, .23, p.z), stage.y);
     tint = vec4(rgb, min(1., (alpha + .5 * energy) * visibility));
-    float size = (1.78 + .67 * seed + .46 * nearSide + 1.73 * energy + .26 * stage.y + .38 * stage.z) * radius / 131.;
+    float size = (1.78 + .67 * seed + .46 * nearSide + 1.73 * energy + .81 * stage.y + .38 * stage.z) * radius / 131.;
     // A few sparse binary signals are visible inside the transparent head.
     float inside = smoothstep(.70, .96, stage.z);
     float bit = signal * inside;
@@ -108,6 +113,23 @@ const cortexVertex = `
     gl_PointSize = max(1., scale * size * (1. - .27 * fly));
     pixel = 1. / gl_PointSize;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+    // Reserve zero for the background so only internal borders get a gap.
+    float id = (label.y + 1.) / 8.;
+    #ifdef REGION_MASK
+      gl_PointSize = 8.;
+      tint = vec4(id, 0., 0., 1.);
+    #else
+      if (stage.y > .55) {
+        vec2 uv = .5 + .5 * gl_Position.xy;
+        vec2 edge = vec2(2.65) / vec2(340., 240.);
+        if (differentRegion(uv, id) || differentRegion(uv + vec2(edge.x,0.), id)
+            || differentRegion(uv - vec2(edge.x,0.), id)
+            || differentRegion(uv + vec2(0.,edge.y), id)
+            || differentRegion(uv - vec2(0.,edge.y), id)) {
+          tint.a *= 1. - smoothstep(.55, .93, stage.y);
+        }
+      }
+    #endif
   }
 `;
 
@@ -215,6 +237,18 @@ function dot(ctx, x, y, r, fill) {
 
 const cyan = "#009da9", blue = "#1767d6", indigo = "#3b39b6";
 
+// Match the rotating cortex and the small displacement under the pointer.
+function projectSite(site, view, cursor, centerX, radius) {
+  const v = site.clone().applyMatrix3(view);
+  v.x = centerX + radius * v.x;
+  v.y = 122 + radius * v.y;
+  const d = (v.x - cursor.x) ** 2 + (v.y - cursor.y) ** 2;
+  const focus = cursor.z * Math.exp(-d / 1300);
+  v.x += .18 * focus * (v.x - cursor.x);
+  v.y += .18 * focus * (v.y - cursor.y);
+  return v;
+}
+
 // Surface sites in local coordinates. A signal fans out through the sites
 // in depth order, following the camera instead of a fixed schematic.
 const sites = [
@@ -226,16 +260,7 @@ const sites = [
 const routes = [[0,3,5,6,9,12],[1,2,5,7,11,12],[1,3,4,8,7,9,10]];
 function network(ctx, time, beat, cursor, view) {
   const alpha = ctx.globalAlpha;
-  const nodes = sites.map(site => {
-    const v = site.clone().applyMatrix3(view);
-    v.x = 168 + 130 * v.x;
-    v.y = 122 + 130 * v.y;
-    const d = (v.x - cursor.x) ** 2 + (v.y - cursor.y) ** 2;
-    const focus = cursor.z * Math.exp(-d / 1300);
-    v.x += .18 * focus * (v.x - cursor.x);
-    v.y += .18 * focus * (v.y - cursor.y);
-    return v;
-  });
+  const nodes = sites.map(site => projectSite(site, view, cursor, 168, 130));
   for (const [i, path] of routes.entries()) {
     const phase = (time * 2.45 + 1.35 * i) % (path.length + .4);
     const ink = [indigo, "#00698c", blue][i];
@@ -279,12 +304,12 @@ const clusters = lobes.map((_, i) => Array.from({ length: 113 }, (_, j) => {
   return [x, y, z];
 }));
 
-function features(ctx, time) {
+function features(ctx, time, beat, cursor, view) {
   const alpha = ctx.globalAlpha;
-  for (const [i, { ink: color, feature: [cx, cy], center }] of lobes.entries()) {
+  for (const [i, { ink: color, feature: [cx, cy], site }] of lobes.entries()) {
     const x = cx + 3 * Math.sin(time * .76 + i * 2);
     const y = cy + 3 * Math.cos(time * .84 + i * 3);
-    const endX = 216 + 108 * center[0], endY = 122 + 108 * center[1];
+    const { x: endX, y: endY } = projectSite(site, view, cursor, 216, 108);
     ctx.globalAlpha = alpha;
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -293,7 +318,7 @@ function features(ctx, time) {
     ctx.lineWidth = .75;
     ctx.stroke();
     for (let k = 0; k < 6; k++) {
-      const t = (time * .41 + .31 * i + 1 - .034 * k) % 1, s = 1 - t;
+      const t = (time * featureRate + featureStagger * i + 1 - .034 * k) % 1, s = 1 - t;
       const u = s*s*s*x + 3*t*s*s*(x + 38) + 3*t*t*s*(endX - 42) + t*t*t*endX;
       const v = y + (endY - y) * t*t*(3 - 2*t);
       ctx.globalAlpha = alpha * (1 - k / 6);
@@ -409,7 +434,11 @@ export async function mountStages(root) {
   const center = new THREE.Vector2();
   const view = new THREE.Matrix3();
   const rotation = new THREE.Matrix4(), angles = new THREE.Euler();
+  const regionMap = new THREE.WebGLRenderTarget(340, 240, {
+    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter
+  });
   const uniforms = {
+    regionMap: { value: regionMap.texture },
     center: { value: center }, radius: { value: 1 }, view: { value: view },
     ink: { value: lobes.map(l => new THREE.Color(l.ink).convertLinearToSRGB()) },
     cursor: { value: cursor }, headYaw: { value: 0 }, beat: { value: 0 },
@@ -426,6 +455,17 @@ export async function mountStages(root) {
   }
   const head = surface(headGeometry(), headVertex, headFragment);
   const brain = surface(cortex, cortexVertex, cortexFragment);
+  // A depth pass with wider points resolves the nearest region between dots.
+  const mask = new THREE.ShaderMaterial({
+    uniforms, vertexShader: cortexVertex, defines: { REGION_MASK: 1 },
+    fragmentShader: `
+      varying vec4 tint;
+      void main() {
+        if (length(gl_PointCoord - .5) > .5) discard;
+        gl_FragColor = tint;
+      }
+    `
+  });
   const overlays = [network, features, control];
 
   const start = weights.clone(), end = weights.clone();
@@ -441,12 +481,20 @@ export async function mountStages(root) {
     uniforms.headYaw.value = headYaw;
     const yaw = (.55 * m + .19 * a) * Math.sin(.79 * time - .53) + headYaw * c;
     const tilt = .11 * Math.cos(.75 * time) - .17 * m + .03 * c;
-    const follow = cursor.z * (1 - c);
+    const follow = cursor.z * (1 - c - .46 * a);
     angles.set(tilt + (cursor.y - 120) * .0016 * follow,
       -Math.PI / 2 + yaw + (cursor.x - 170) * .0037 * follow, .1, "ZXY");
     view.setFromMatrix4(rotation.makeRotationFromEuler(angles));
     // Our orthographic camera uses top-left coordinates.
     for (const i of [1, 4, 7]) view.elements[i] *= -1;
+    if (a > .55) {
+      scene.overrideMaterial = mask;
+      head.visible = false;
+      renderer.setRenderTarget(regionMap);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      scene.overrideMaterial = null;
+    }
     head.visible = weights.z > .58;
     renderer.render(scene, camera);
     ctx.clearRect(0, 0, 340, 240);
@@ -531,6 +579,8 @@ export async function mountStages(root) {
         object.geometry.dispose();
         object.material.dispose();
       }
+      mask.dispose();
+      regionMap.dispose();
       renderer.dispose();
       renderer.domElement.remove();
       ctx.canvas.remove();
