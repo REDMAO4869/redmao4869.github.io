@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research animations | Junfeng Xia</title>
+  <link rel="icon" type="image/svg+xml" href="assets/fox-icon.svg">
+  <script type="importmap">
+    {"imports": {"three": "./assets/vendor/three-0.160.1/three.module.min.js"}}
+  </script>
+  <link rel="stylesheet" href="assets/paper-story.css">
+  <script type="module" src="scripts/paper-player.mjs"></script>
+</head>
+<body>
+  <!-- Lucide icons, ISC / MIT: assets/vendor/lucide-LICENSE.txt -->
+  <header>
+    <div class="wrap">
+      <a class="back" href="./#publications" aria-label="Back to publications">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+        <span>Publications</span>
+      </a>
+      <nav aria-label="Paper animations">
+        <a href="?paper=brain-dit">Brain-DiT</a>
+        <a href="?paper=brainworld">BrainWorld</a>
+        <a href="?paper=brainsaber">BrainSaber</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <article>
+      <div class="intro">
+        <div class="byline"><h1></h1><span id="venue"></span></div>
+        <p id="question"></p>
+      </div>
+      <figure>
+        <div id="scene" role="img"></div>
+        <figcaption>
+          <div class="caption"><span id="step"></span><strong id="scene-title"></strong></div>
+          <div class="controls">
+            <button id="play" type="button" title="Play" aria-label="Play">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>
+                <g><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></g>
+              </svg>
+            </button>
+            <input type="range" min="0" max="4000" value="0" aria-label="Animation position">
+            <button id="prev" type="button" title="Previous step" aria-label="Previous step">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="next" type="button" title="Next step" aria-label="Next step">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+          <p id="note"></p>
+        </figcaption>
+      </figure>
+      <ol id="steps" aria-label="Method"></ol>
+    </article>
+    <section class="evidence">
+      <div>
+        <h2></h2>
+        <p id="evidence"></p>
+        <div class="links">
+          <a id="paper" hidden>Paper</a>
+          <a id="code" hidden>Code</a>
+          <a id="framework">Original figure</a>
+          <a id="original">Original GIF</a>
+        </div>
+      </div>
+      <a id="figure"><img loading="lazy"></a>
+    </section>
+    <noscript>The interactive animations require JavaScript. <a href="./#publications">View the papers</a></noscript>
+  </main>
+</body>
+</html>

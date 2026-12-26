@@ -1106,26 +1106,28 @@
     .publication-cards {
       container-type: inline-size;
       display: grid;
-      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 36px;
       margin-top: 18px;
     }
 
     .publication-card {
       display: grid;
+      grid-column: 1 / -1;
       grid-template-columns: minmax(224px, 31%) minmax(0, 1fr);
       gap: 22px;
       align-items: center;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--line);
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
     }
 
     .publication-card[hidden] {
       display: none;
     }
 
-    .publication-card:nth-last-child(1 of :not([hidden])) {
-      padding-bottom: 0;
-      border-bottom: 0;
+    .publication-card:nth-child(1 of :not([hidden])) {
+      padding-top: 0;
+      border-top: 0;
     }
 
     .publication-figure {
@@ -1148,19 +1150,36 @@
       outline-offset: 3px;
     }
 
-    .publication-preview video {
+    .preview-label {
       position: absolute;
-      inset: 0;
-      height: 100%;
-      opacity: 0;
+      z-index: 1;
+      top: 6px;
+      right: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, .96);
+      color: #49617a;
+      font: 600 11px/1.25 "Segoe UI", sans-serif;
     }
 
-    .publication-preview[aria-pressed="true"] video {
-      opacity: 1;
+    .preview-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #9aabbb;
+    }
+
+    .publication-preview[aria-pressed="true"] .preview-label::before {
+      background: #008c7c;
     }
 
     .publication-figure img,
-    .publication-preview video {
+    .preview-player {
       display: block;
       width: 100%;
       aspect-ratio: 16 / 10;
@@ -1170,6 +1189,19 @@
       border-radius: 6px;
       background: #ffffff;
       box-shadow: 0 3px 10px rgba(42, 51, 66, 0.06);
+    }
+
+    .preview-player {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      padding-top: 23px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .publication-preview[aria-pressed="true"] .preview-player {
+      opacity: 1;
     }
 
     .publication-heading {
@@ -1797,6 +1829,27 @@
       }
     }
 
+    @container (min-width: 920px) {
+      .publication-card:not(.featured) {
+        grid-column: auto;
+        grid-template-columns: 32% minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+
+      .publication-card:not(.featured) .publication-figure {
+        align-self: center;
+      }
+
+      .publication-card:not(.featured) .publication-title {
+        font-size: 16px;
+      }
+
+      .publication-card:not(.featured) .publication-entry {
+        font-size: 14px;
+      }
+    }
+
     @container (max-width: 590px) {
       .publication-card {
         grid-template-columns: 1fr;
@@ -2263,9 +2316,10 @@
         </div>
         <p class="note">* denotes equal contribution.</p>
         <div class="publication-cards">
-          <article class="publication-card" data-status="accepted" id="brain-dit">
+          <article class="publication-card featured" data-status="accepted" id="brain-dit">
             <figure class="publication-figure">
               <button class="publication-preview" type="button" data-preview="assets/animations/brain-dit-preview.mp4" aria-label="Brain-DiT animation preview" aria-pressed="false">
+                <span class="preview-label" aria-hidden="true">Animated</span>
                 <img src="assets/publications/brain-dit.png?v=20260921-cover" alt="Brain-DiT framework overview" loading="lazy">
               </button>
             </figure>
@@ -2276,12 +2330,13 @@
               </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2604.12683"><span class="braindit-logo"><span class="visually-hidden">Brain-DiT</span></span>: A Universal Multi-state fMRI Foundation Model with Metadata-Conditioned Pretraining</a></p>
               <p class="publication-authors"><strong class="author-me">Junfeng Xia</strong>, Wenhao Ye, Xuanye Pan, Xinke Shen, Mo Wang, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>MICCAI 2026</strong> (🥇 <strong class="award-name">Best Paper Award</strong> &amp; <strong class="award-name">Young Scientist Award</strong> Shortlist).<a class="publication-code-link" href="https://github.com/REDMAO4869/Brain-DiT" target="_blank" rel="noopener noreferrer" aria-label="Brain-DiT GitHub repository">GitHub</a><a class="publication-code-link" href="assets/posters/brain-dit-poster.pdf" download="Brain-DiT-Poster.pdf" aria-label="Download the Brain-DiT poster">Poster</a><a class="publication-code-link" href="assets/animations/brain-dit-two-page.gif?v=20260921-two-page" target="_blank" rel="noopener noreferrer" aria-label="Brain-DiT animation (opens in a new tab)">Animation</a></p>
+              <p class="publication-venue"><strong>MICCAI 2026</strong> (🥇 <strong class="award-name">Best Paper Award</strong> &amp; <strong class="award-name">Young Scientist Award</strong> Shortlist).<a class="publication-code-link" href="https://github.com/REDMAO4869/Brain-DiT" target="_blank" rel="noopener noreferrer" aria-label="Brain-DiT GitHub repository">GitHub</a><a class="publication-code-link" href="assets/posters/brain-dit-poster.pdf" download="Brain-DiT-Poster.pdf" aria-label="Download the Brain-DiT poster">Poster</a><a class="publication-code-link" href="animation.html?paper=brain-dit" target="_blank" rel="noopener noreferrer" aria-label="Brain-DiT animation (opens in a new tab)">Animation</a></p>
             </div>
           </article>
-          <article class="publication-card" data-status="accepted" id="brainworld">
+          <article class="publication-card featured" data-status="accepted" id="brainworld">
             <figure class="publication-figure">
               <button class="publication-preview" type="button" data-preview="assets/animations/brainworld-preview.mp4" aria-label="BrainWorld animation preview" aria-pressed="false">
+                <span class="preview-label" aria-hidden="true">Animated</span>
                 <img src="assets/publications/brainworld.png" alt="BrainWorld framework overview" loading="lazy">
               </button>
             </figure>
@@ -2292,12 +2347,13 @@
               </div>
               <p class="publication-title"><a href="https://arxiv.org/abs/2606.17742"><span class="brainworld-name"><span class="brainworld-brain">Brain</span><span class="brainworld-ocean">Wor</span><span class="brainworld-land">ld</span></span><span class="brainworld-icon" aria-hidden="true">🌍</span>: Modeling Whole-Brain Functional Dynamics through Predictive 4D fMRI Generation</a></p>
               <p class="publication-authors"><strong class="author-me">Junfeng Xia</strong>, Wenhao Ye, Junxiang Zhang, Xuanye Pan, Mo Wang, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>NeurIPS</strong>, 2026 (<strong>Oral</strong>, <span class="top-percent">TOP 0.36%</span>).<a class="publication-code-link" href="https://github.com/REDMAO4869/BrainWorld#motivation" target="_blank" rel="noopener noreferrer" aria-label="BrainWorld GitHub repository">GitHub</a><a class="publication-code-link" href="assets/animations/brainworld-complete-v7-web.gif?v=20260921" target="_blank" rel="noopener noreferrer" aria-label="BrainWorld animation (opens in a new tab)">Animation</a></p>
+              <p class="publication-venue"><strong>NeurIPS</strong>, 2026 (<strong>Oral</strong>, <span class="top-percent">TOP 0.36%</span>).<a class="publication-code-link" href="https://github.com/REDMAO4869/BrainWorld#motivation" target="_blank" rel="noopener noreferrer" aria-label="BrainWorld GitHub repository">GitHub</a><a class="publication-code-link" href="animation.html?paper=brainworld" target="_blank" rel="noopener noreferrer" aria-label="BrainWorld animation (opens in a new tab)">Animation</a></p>
             </div>
           </article>
-          <article class="publication-card" data-status="preprint" id="brainsaber">
+          <article class="publication-card featured" data-status="preprint" id="brainsaber">
             <figure class="publication-figure">
               <button class="publication-preview" type="button" data-preview="assets/animations/brainsaber-preview.mp4" aria-label="BrainSaber animation preview" aria-pressed="false">
+                <span class="preview-label" aria-hidden="true">Animated</span>
                 <img src="assets/publications/brainsaber.png" alt="BrainSaber information decomposition framework for functional brain atlas construction" loading="lazy">
               </button>
             </figure>
@@ -2308,7 +2364,21 @@
               </div>
               <p class="publication-title brainsaber-title"><img class="brainsaber-wordmark" src="assets/brainsaber-logo-hd.png?v=20261024" alt="BrainSaber" width="3444" height="1392">: Reconstruction-Based Information Decomposition for Functional Brain Atlas Construction</p>
               <p class="publication-authors"><strong class="author-me">Junfeng Xia</strong>, Mo Wang, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>arXiv</strong>, 2026.<a class="publication-code-link" href="assets/animations/brainsaber-framework-en.gif?v=20260921-web" target="_blank" rel="noopener noreferrer" aria-label="BrainSaber animation (opens in a new tab)">Animation</a></p>
+              <p class="publication-venue"><strong>arXiv</strong>, 2026.<a class="publication-code-link" href="animation.html?paper=brainsaber" target="_blank" rel="noopener noreferrer" aria-label="BrainSaber animation (opens in a new tab)">Animation</a></p>
+            </div>
+          </article>
+          <article class="publication-card featured" data-status="accepted" id="flexibrain">
+            <figure class="publication-figure">
+              <img src="assets/publications/flexibrain.png" alt="FlexiBrain architecture overview" loading="lazy">
+            </figure>
+            <div class="publication-entry">
+              <div class="publication-tags">
+                <span class="publication-badge">ECCV 2026</span>
+                <span class="author-badge">Co-first author</span>
+              </div>
+              <p class="publication-title"><a href="https://arxiv.org/abs/2606.11500">FlexiBrain: Resolution-Agnostic Voxel-Level Encoding for Native fMRI</a></p>
+              <p class="publication-authors">Mo Wang*, Wenhao Ye*, <strong class="author-me">Junfeng Xia*</strong>, Minghao Xu, Hongkai Wen, and Quanying Liu.</p>
+              <p class="publication-venue"><strong>ECCV</strong>, 2026.<a class="publication-code-link" href="https://github.com/OneMore1/FlexiBrain" target="_blank" rel="noopener noreferrer" aria-label="FlexiBrain GitHub repository">GitHub</a></p>
             </div>
           </article>
           <article class="publication-card" data-status="preprint">
@@ -2337,20 +2407,6 @@
               <p class="publication-title"><a href="https://arxiv.org/abs/2512.21881">SLIM-Brain: A Data- and Training-Efficient Foundation Model for fMRI Data Analysis</a></p>
               <p class="publication-authors">Mo Wang*, <strong class="author-me">Junfeng Xia*</strong>, &hellip;, Hongkai Wen.</p>
               <p class="publication-venue"><strong>arXiv:2512.21881</strong>, 2025.<a class="publication-code-link" href="https://github.com/OneMore1/SLIM-Brain2026" target="_blank" rel="noopener noreferrer" aria-label="SLIM-Brain GitHub repository">GitHub</a></p>
-            </div>
-          </article>
-          <article class="publication-card" data-status="accepted" id="flexibrain">
-            <figure class="publication-figure">
-              <img src="assets/publications/flexibrain.png" alt="FlexiBrain architecture overview" loading="lazy">
-            </figure>
-            <div class="publication-entry">
-              <div class="publication-tags">
-                <span class="publication-badge">ECCV 2026</span>
-                <span class="author-badge">Co-first author</span>
-              </div>
-              <p class="publication-title"><a href="https://arxiv.org/abs/2606.11500">FlexiBrain: Resolution-Agnostic Voxel-Level Encoding for Native fMRI</a></p>
-              <p class="publication-authors">Mo Wang*, Wenhao Ye*, <strong class="author-me">Junfeng Xia*</strong>, Minghao Xu, Hongkai Wen, and Quanying Liu.</p>
-              <p class="publication-venue"><strong>ECCV</strong>, 2026.<a class="publication-code-link" href="https://github.com/OneMore1/FlexiBrain" target="_blank" rel="noopener noreferrer" aria-label="FlexiBrain GitHub repository">GitHub</a></p>
             </div>
           </article>
           <article class="publication-card" data-status="accepted" id="cognitive-taskonomy">
@@ -2584,61 +2640,10 @@
       };
       showCount(entries.length);
 
-      // Use a single on-demand player, leaving the original figure visible until playback starts.
-      const player = document.createElement("video");
-      player.muted = true;
-      player.loop = true;
-      player.playsInline = true;
-      player.setAttribute("aria-hidden", "true");
-      const stop = () => {
-        if (!player.parentElement) return;
-        player.parentElement.setAttribute("aria-pressed", "false");
-        player.pause();
-        player.remove();
-        player.removeAttribute("src");
-        player.load();
-      };
-      const start = (button) => {
-        if (player.parentElement === button) return;
-        stop();
-        button.append(player);
-        player.src = button.dataset.preview;
-        player.play().then(() => {
-          if (player.parentElement === button) button.setAttribute("aria-pressed", "true");
-        }).catch(error => {
-          if (error.name !== "AbortError" && player.parentElement === button) stop();
-        });
-      };
-      for (const button of publications.querySelectorAll(".publication-preview")) {
-        const dismiss = () => {
-          if (player.parentElement === button) stop();
-        };
-        button.addEventListener("pointerenter", event => {
-          if (event.pointerType === "mouse" && !document.documentElement.classList.contains("ambient-motion-paused")) start(button);
-        });
-        button.addEventListener("pointerleave", event => {
-          if (event.pointerType === "mouse") dismiss();
-        });
-        button.addEventListener("click", () => player.parentElement === button ? stop() : start(button));
-        button.addEventListener("blur", dismiss);
-        button.addEventListener("keydown", event => {
-          if (event.key === "Escape") dismiss();
-        });
-      }
-      document.addEventListener("visibilitychange", stop);
-      document.querySelector("#background-motion-toggle").addEventListener("click", stop);
-      if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(entries => {
-          if (entries.some(entry => !entry.isIntersecting && entry.target === player.parentElement)) stop();
-        });
-        publications.querySelectorAll(".publication-preview").forEach(button => observer.observe(button));
-      }
-
       filters.hidden = false;
       filters.addEventListener("click", (event) => {
         const button = event.target.closest("button");
         if (!button) return;
-        stop();
         const { filter } = button.dataset;
         for (const option of filters.children) {
           option.setAttribute("aria-pressed", option === button);
@@ -2764,6 +2769,7 @@
       let renderStatic;
       let pauseBall;
       let pausePair;
+      let pausePreviews;
 
       const disableBrain = () => { brainCanvas.hidden = true; };
 
@@ -2789,9 +2795,13 @@
         document.documentElement.classList.toggle("ambient-motion-paused", paused);
         pauseBall?.(paused);
         pausePair?.(paused);
+        pausePreviews?.(userPaused ?? prefersReducedMotion);
       };
 
       updateButton();
+      import("./scripts/paper-previews.mjs").then(({ mountPreviews }) => {
+        pausePreviews = mountPreviews(userPaused ?? prefersReducedMotion);
+      });
       const ball = document.querySelector(".floating-ball");
       if (ball) {
         import("./scripts/floating-ball.mjs").then(({ mountBall }) => {
