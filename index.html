@@ -892,22 +892,30 @@
       background: #fff;
     }
 
-    .research-overview {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(286px, 31%);
-      gap: 3%;
+    #research-line .section-heading-row {
+      gap: 8px;
       align-items: center;
-      margin-top: 18px;
     }
 
-    .research-line-figure {
-      margin: 0;
+    .roadmap-link {
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .roadmap-link:hover, .stage-works a:hover {
+      text-decoration: underline;
     }
 
     .research-stages {
-      width: 100%;
-      max-width: 390px;
-      justify-self: center;
+      display: grid;
+      grid-template-columns: 51% minmax(0, 1fr);
+      align-items: center;
+      gap: 5%;
+    }
+
+    .stage-figure {
+      margin: 0;
       min-width: 0;
     }
 
@@ -915,7 +923,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 340 / 240;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
 
     .stage-art img,
@@ -936,52 +944,58 @@
       display: none;
     }
 
+    .stage-figure figcaption {
+      text-align: center;
+      color: #47596f;
+      font-size: 15px;
+    }
+
+    .stage-figure figcaption span[aria-hidden] {
+      margin: 0 10px;
+      color: var(--accent);
+      font-size: 18px;
+    }
+
     .research-concepts {
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
-    .research-concepts li { --accent: #047d79; }
-    .research-concepts li:nth-child(2) { --accent: #245d9b; }
-    .research-concepts li:nth-child(3) { --accent: #75418c; }
+    .research-concepts li:first-child, .stage-figure figcaption > span:first-child { --accent: #047d79; }
+    .research-concepts li:nth-child(2), .stage-figure figcaption > span:nth-child(2) { --accent: #245d9b; }
+    .research-concepts li:nth-child(3), .stage-figure figcaption > span:nth-child(3) { --accent: #75418c; }
+
+    .research-concepts li {
+      position: relative;
+      padding: 13px 14px 14px 52px;
+    }
+
+    .research-concepts li + li {
+      border-top: 1px solid var(--line);
+    }
 
     .research-step {
       display: block;
-      position: relative;
-      box-sizing: border-box;
       width: 100%;
-      padding: 14px 0 14px 32px;
+      padding: 0;
       border: 0;
-      border-top: 1px solid var(--line);
       background: none;
       font: inherit;
+      font-size: 19px;
+      font-weight: 700;
       line-height: 1.35;
       text-align: left;
-      color: #57616e;
+      color: #546171;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .research-step strong {
-      font-size: 16px;
-      color: var(--accent);
-    }
-
-    .research-step strong span {
+    .research-step span {
       position: absolute;
-      left: 0;
-      top: 17px;
+      left: 14px;
+      top: 18px;
       font: 500 13px/1.3 ui-monospace, Consolas, monospace;
-    }
-
-    .stage-pair {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-      margin-top: 5px;
-      font-size: 15px;
     }
 
     .research-step:hover, .research-step:focus-visible,
@@ -989,35 +1003,74 @@
       color: var(--accent);
     }
 
-    .research-step[aria-pressed="true"] {
-      border-color: currentColor;
-      box-shadow: inset 0 1px currentColor;
+    .research-step[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset: 13px auto 13px 0;
+      border-left: 3px solid currentColor;
+    }
+
+    .stage-detail p {
+      margin: 3px 0 6px;
+      line-height: 1.45;
+    }
+
+    .stage-works {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .stage-works a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* Keep a paper reached from Research Line below the sticky navigation. */
+    .publication-card:target { scroll-margin-top: 80px; }
+    @media (max-width: 860px) {
+      .publication-card:target { scroll-margin-top: 150px; }
     }
 
     @media (max-width: 840px) {
-      .research-overview {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 24px;
+      .research-stages { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .stage-figure { grid-row: 1; width: min(100%, 390px); justify-self: center; }
+      .stage-figure figcaption { font-size: 14px; }
+      .research-concepts {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
       }
-
-      .research-stages {
+      .research-concepts li { display: contents; }
+      .research-step {
         grid-row: 1;
+        padding: 10px 2px;
+        font-size: 15px;
+        text-align: center;
+        border-bottom: 2px solid var(--line);
       }
+      .research-step[aria-pressed="true"] { border-color: currentColor; }
+      .research-step span, .research-step[aria-pressed="true"]::after { display: none; }
+
+      /* Share a row so the longest question sets the height for all three. */
+      .stage-detail {
+        grid-area: 2 / 1 / 3 / -1;
+        padding: 9px 0 0;
+        text-align: center;
+      }
+      .research-step[aria-pressed="false"] + .stage-detail { visibility: hidden; }
+      .stage-works { justify-content: center; gap: 4px 12px; }
     }
 
-    .research-line-figure a {
-      display: block;
-      cursor: zoom-in;
+    @media (max-width: 560px) {
+      #research-line h2 { font-size: 22px; }
+      .roadmap-link { font-size: 13px; }
     }
 
-    .research-line-figure img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: #ffffff;
-      box-shadow: 0 10px 24px rgba(42, 51, 66, 0.12);
+    @media (max-width: 370px) {
+      .research-step { font-size: 13px; }
     }
 
     .tag-row {
@@ -2084,12 +2137,12 @@
           I also collaborate with Prof. <a href="https://scholar.google.com/citations?hl=en&amp;user=SSbjWKAAAAAJ"><strong>Hongkai Wen (温洪凯)</strong></a> at the University of Warwick and Prof. <a href="https://scholar.google.com/citations?hl=en&amp;user=0MtAVz4AAAAJ"><strong>Jianfeng Feng (冯建峰)</strong></a> at Fudan University on several research projects.
         </p>
         <p>
-          I am especially interested in three questions:
+          Three questions guide my research:
         </p>
         <ul class="question-list">
-          <li>How can robust neural representations be learned from heterogeneous brain signals?</li>
-          <li>How should multimodal neural representations be fused?</li>
-          <li>How can multimodal neural representations become useful brain knowledge?</li>
+          <li><strong>Modeling:</strong> How can we learn robust representations of brain activity across spatial scales and modalities?</li>
+          <li><strong>Understanding:</strong> How do brain regions work together across cognitive tasks, and how might this inform the design of AI models?</li>
+          <li><strong>Controlling:</strong> Could a digital twin of the brain help tailor stimulation to each individual?</li>
         </ul>
         <p class="atlas-note">More of our work can be found at <a href="https://www.fmriatlas.com/" target="_blank" rel="noopener noreferrer"><strong>fMRI Atlas</strong></a>.</p>
       </section>
@@ -2147,38 +2200,51 @@
       </section>
 
       <section class="section" id="research-line">
-        <h2>Research Line</h2>
-        <div class="research-overview">
-          <figure class="research-line-figure">
-            <a href="assets/research-line.png?v=20261215-14" target="_blank" rel="noopener noreferrer" title="Open the full-size research roadmap">
-              <img src="assets/research-line.png?v=20261215-14" width="2323" height="1779" alt="Brain modeling with ROI, voxel and multimodal data; understanding the human brain and brain-AI relations; and future digital twin control" loading="lazy">
-            </a>
-          </figure>
-          <div class="research-stages">
+        <div class="section-heading-row">
+          <h2>Research Line</h2>
+          <a class="roadmap-link" href="assets/research-line.png?v=20261215-14" target="_blank" rel="noopener noreferrer">Full roadmap <span aria-hidden="true">&nearr;</span></a>
+        </div>
+        <div class="research-stages">
+          <ol class="research-concepts" aria-label="Research stages">
+            <li>
+              <button type="button" class="research-step" aria-pressed="true" aria-describedby="question-modeling"><span aria-hidden="true">01</span>Modeling</button>
+              <div class="stage-detail">
+                <p id="question-modeling">How can we model regional and voxel-level fMRI signals and integrate them with EEG and MEG?</p>
+                <div class="stage-works">
+                  <a href="#brain-dit">Brain-DiT</a>
+                  <a href="#brainworld">BrainWorld</a>
+                  <a href="#flexibrain">FlexiBrain</a>
+                </div>
+              </div>
+            </li>
+            <li>
+              <button type="button" class="research-step" aria-pressed="false" aria-describedby="question-understanding"><span aria-hidden="true">02</span>Understanding</button>
+              <div class="stage-detail">
+                <p id="question-understanding">How can we use fMRI to map functional brain regions and uncover relationships between cognitive tasks?</p>
+                <div class="stage-works">
+                  <a href="#brainsaber">BrainSaber</a>
+                  <a href="#cognitive-taskonomy">Cognitive Taskonomy</a>
+                </div>
+              </div>
+            </li>
+            <li>
+              <button type="button" class="research-step" aria-pressed="false" aria-describedby="question-controlling"><span aria-hidden="true">03</span>Controlling</button>
+              <div class="stage-detail">
+                <p id="question-controlling">Could a digital twin use EEG and fMRI to adapt TMS to changes in a person's brain state?</p>
+                <div class="stage-works"><em>Future direction</em></div>
+              </div>
+            </li>
+          </ol>
+          <figure class="stage-figure">
             <div class="stage-art" aria-hidden="true">
               <img src="assets/research-digital.webp" alt="" width="425" height="900" loading="lazy">
             </div>
-            <ol class="research-concepts" aria-label="Research stages">
-              <li>
-                <button type="button" class="research-step" aria-pressed="true">
-                  <strong><span aria-hidden="true">01</span>Modeling</strong>
-                  <span class="stage-pair"><span>Brain signals</span><span aria-hidden="true">&rarr;</span><span>Neural network</span></span>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="research-step" aria-pressed="false">
-                  <strong><span aria-hidden="true">02</span>Understanding</strong>
-                  <span class="stage-pair"><span>Feature space</span><span aria-hidden="true">&rarr;</span><span>Brain atlas</span></span>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="research-step" aria-pressed="false">
-                  <strong><span aria-hidden="true">03</span>Controlling</strong>
-                  <span class="stage-pair"><span>Pulse trains</span><span aria-hidden="true">&rarr;</span><span>Targeted TMS</span></span>
-                </button>
-              </li>
-            </ol>
-          </div>
+            <figcaption>
+              <span>Brain signals <span aria-hidden="true">&rarr;</span> Neural network</span>
+              <span hidden>Feature space <span aria-hidden="true">&rarr;</span> Brain atlas</span>
+              <span hidden>Pulse trains <span aria-hidden="true">&rarr;</span> Targeted TMS</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -2197,7 +2263,7 @@
         </div>
         <p class="note">* denotes equal contribution.</p>
         <div class="publication-cards">
-          <article class="publication-card" data-status="accepted">
+          <article class="publication-card" data-status="accepted" id="brain-dit">
             <figure class="publication-figure">
               <button class="publication-preview" type="button" data-preview="assets/animations/brain-dit-preview.mp4" aria-label="Brain-DiT animation preview" aria-pressed="false">
                 <img src="assets/publications/brain-dit.png?v=20260921-cover" alt="Brain-DiT framework overview" loading="lazy">
@@ -2213,7 +2279,7 @@
               <p class="publication-venue"><strong>MICCAI 2026</strong> (🥇 <strong class="award-name">Best Paper Award</strong> &amp; <strong class="award-name">Young Scientist Award</strong> Shortlist).<a class="publication-code-link" href="https://github.com/REDMAO4869/Brain-DiT" target="_blank" rel="noopener noreferrer" aria-label="Brain-DiT GitHub repository">GitHub</a><a class="publication-code-link" href="assets/posters/brain-dit-poster.pdf" download="Brain-DiT-Poster.pdf" aria-label="Download the Brain-DiT poster">Poster</a><a class="publication-code-link" href="assets/animations/brain-dit-two-page.gif?v=20260921-two-page" target="_blank" rel="noopener noreferrer" aria-label="Brain-DiT animation (opens in a new tab)">Animation</a></p>
             </div>
           </article>
-          <article class="publication-card" data-status="accepted">
+          <article class="publication-card" data-status="accepted" id="brainworld">
             <figure class="publication-figure">
               <button class="publication-preview" type="button" data-preview="assets/animations/brainworld-preview.mp4" aria-label="BrainWorld animation preview" aria-pressed="false">
                 <img src="assets/publications/brainworld.png" alt="BrainWorld framework overview" loading="lazy">
@@ -2229,7 +2295,7 @@
               <p class="publication-venue"><strong>NeurIPS</strong>, 2026 (<strong>Oral</strong>, <span class="top-percent">TOP 0.36%</span>).<a class="publication-code-link" href="https://github.com/REDMAO4869/BrainWorld#motivation" target="_blank" rel="noopener noreferrer" aria-label="BrainWorld GitHub repository">GitHub</a><a class="publication-code-link" href="assets/animations/brainworld-complete-v7-web.gif?v=20260921" target="_blank" rel="noopener noreferrer" aria-label="BrainWorld animation (opens in a new tab)">Animation</a></p>
             </div>
           </article>
-          <article class="publication-card" data-status="preprint">
+          <article class="publication-card" data-status="preprint" id="brainsaber">
             <figure class="publication-figure">
               <button class="publication-preview" type="button" data-preview="assets/animations/brainsaber-preview.mp4" aria-label="BrainSaber animation preview" aria-pressed="false">
                 <img src="assets/publications/brainsaber.png" alt="BrainSaber information decomposition framework for functional brain atlas construction" loading="lazy">
@@ -2273,7 +2339,7 @@
               <p class="publication-venue"><strong>arXiv:2512.21881</strong>, 2025.<a class="publication-code-link" href="https://github.com/OneMore1/SLIM-Brain2026" target="_blank" rel="noopener noreferrer" aria-label="SLIM-Brain GitHub repository">GitHub</a></p>
             </div>
           </article>
-          <article class="publication-card" data-status="accepted">
+          <article class="publication-card" data-status="accepted" id="flexibrain">
             <figure class="publication-figure">
               <img src="assets/publications/flexibrain.png" alt="FlexiBrain architecture overview" loading="lazy">
             </figure>
@@ -2287,7 +2353,7 @@
               <p class="publication-venue"><strong>ECCV</strong>, 2026.<a class="publication-code-link" href="https://github.com/OneMore1/FlexiBrain" target="_blank" rel="noopener noreferrer" aria-label="FlexiBrain GitHub repository">GitHub</a></p>
             </div>
           </article>
-          <article class="publication-card" data-status="accepted">
+          <article class="publication-card" data-status="accepted" id="cognitive-taskonomy">
             <figure class="publication-figure">
               <img src="assets/publications/uncovering.png" alt="Cognitive taskonomy clustering overview" loading="lazy">
             </figure>
@@ -2609,7 +2675,7 @@
       });
 
       document.querySelectorAll(
-        ".section > h2, .section > h3, .section > .note, .news-list li, .research-overview, " +
+        ".section > h2, .section > h3, .section > .note, .news-list li, .research-stages, " +
         ".publication-card, .compact-list, .book-entry, .section-heading-row, .gallery-viewport, " +
         ".experience-list li, .table-tennis, .visitor-panel"
       ).forEach((element) => observer.observe(element));
@@ -2768,21 +2834,33 @@
       let elapsed = 0;
       let hovering = false;
       const concepts = [...research.querySelectorAll(".research-step")];
+      const captions = research.querySelectorAll("figcaption > span");
       const selectConcept = index => {
         elapsed = 0;
         concept = index;
-        concepts.forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+        concepts.forEach((button, i) => {
+          button.setAttribute("aria-pressed", i === index);
+          captions[i].hidden = i !== index;
+        });
         research.style.setProperty("--frame", (100 * index / (concepts.length - 1)) + "%");
         stages?.select(index, isPaused());
       };
       concepts.forEach((button, i) => {
-        button.addEventListener("pointerenter", event => {
+        const row = button.closest("li");
+        row.addEventListener("pointerenter", event => {
           if (event.pointerType !== "mouse") return;
           hovering = true;
           selectConcept(i);
         });
-        button.addEventListener("pointerleave", () => { hovering = false; });
+        row.addEventListener("pointerleave", () => { hovering = false; });
+        row.addEventListener("focusin", () => selectConcept(i));
         button.addEventListener("click", () => selectConcept(i));
+      });
+      research.addEventListener("click", event => {
+        const link = event.target.closest(".stage-works a");
+        if (link && document.querySelector(link.hash)?.hidden) {
+          document.querySelector('#publications [data-filter="all"]').click();
+        }
       });
 
       async function prepareStages() {
@@ -2934,7 +3012,7 @@
             brain?.advance(delta, pointer);
             if (stagesVisible && stages) {
               if (!hovering && !stages.interacting) elapsed += delta;
-              if (elapsed >= 5 && !research.querySelector("button:focus-visible")) {
+              if (elapsed >= 5 && !research.querySelector(":focus-visible")) {
                 selectConcept((concept + 1) % concepts.length);
               }
               stages.advance(delta);
