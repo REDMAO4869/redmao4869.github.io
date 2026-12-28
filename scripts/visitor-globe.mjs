@@ -27,22 +27,29 @@ async function readAtlas(url, delay = 0) {
   return { centers, shapes };
 }
 
-// The same texture is the flat, non-WebGL fallback.
-function paintAtlas(canvas, shapes, rows) {
+// The globe samples a land mask (alpha = land, red = visited). Paint a
+// conventional map instead when this canvas is the non-WebGL fallback.
+function paintAtlas(canvas, shapes, rows, flat = false) {
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#e0f4f3";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (flat) {
+    ctx.fillStyle = "#e7f1ff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   ctx.lineJoin = "round";
   ctx.lineWidth = 1.2;
-  ctx.strokeStyle = "#f6fffe";
+  ctx.strokeStyle = "#ffffff";
+  const land = flat ? "#8aafe9" : "#000";
+  const highlight = flat ? "#4254c7" : "#fff";
   const visited = new Set(rows.map(row => row.code));
   for (const [code, path] of Object.entries(shapes)) {
     const shape = new Path2D(path);
-    ctx.fillStyle = visited.has(code) ? "#18968e" : "#88c8bb";
+    ctx.fillStyle = visited.has(code) ? highlight : land;
     ctx.fill(shape, "evenodd");
-    ctx.stroke(shape);
+    if (flat) ctx.stroke(shape);
   }
-  ctx.strokeStyle = "rgba(52, 121, 129, 0.22)";
+  if (!flat) return;
+  ctx.strokeStyle = "rgba(66, 101, 172, 0.16)";
   ctx.lineWidth = 0.8;
   ctx.beginPath();
   for (let i = 1; i < 24; i++) {
@@ -63,10 +70,12 @@ function makeEarth(THREE, surface) {
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 5);
   camera.position.z = 3;
   const texture = new THREE.CanvasTexture(surface);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
   const globe = new THREE.Mesh(
     new THREE.SphereGeometry(radius, 96, 64),
     new THREE.ShaderMaterial({
+      extensions: { derivatives: true },
       uniforms: { atlas: { value: texture } },
       vertexShader: `
         varying vec2 coords;
@@ -83,14 +92,38 @@ function makeEarth(THREE, surface) {
         varying vec3 n;
         void main() {
           vec3 normal = normalize(n);
-          vec3 base = texture2D(atlas, coords).rgb;
-          float light = dot(normal, normalize(vec3(-0.48, 0.55, 0.83)));
           float rim = 1. - max(0., normal.z);
-          vec3 color = base * (0.76 + 0.32 * light);
-          color = mix(color, vec3(0.012, 0.23, 0.31), pow(rim, 1.55) * 0.86);
-          color += vec3(0.29, 0.69, 0.77) * pow(rim, 7.);
-          gl_FragColor = vec4(color, 1.);
-          #include <colorspace_fragment>
+          float light = dot(normal, normalize(vec3(-.45, .65, .83)));
+          vec3 ocean = mix(vec3(.99, 1., 1.), vec3(.62, .75, .97),
+                           .34 * (1. - light) + .55 * rim * rim);
+
+          // Faint meridians and parallels run underneath the land dots.
+          vec2 grid = coords * vec2(18., 9.);
+          vec2 lines = abs(fract(grid + .5) - .5) / max(fwidth(grid), vec2(.0001));
+          float line = 1. - smoothstep(.0, 1.1, min(lines.x, lines.y));
+          ocean -= vec3(.09, .07, .025) * line * (1. - rim);
+
+          // A different number of samples per parallel keeps the spacing
+          // even towards the poles. Sample at cell centers so dots turn as
+          // part of the sphere instead of sliding over the coast.
+          const float rows = 160.;
+          float row = floor(coords.y * rows);
+          float columns = max(1., floor(2. * rows * sin(3.141593 * (row + .5) / rows) + .5));
+          vec2 cells = vec2(columns, rows);
+          vec2 stagger = vec2(.5 * mod(row, 2.), 0.);
+          vec2 p = coords * cells + stagger;
+          vec2 center = (floor(p) + .5 - stagger) / cells;
+          vec4 land = texture2D(atlas, center);
+          float dist = length(fract(p) - .5);
+          float aa = clamp(length(fwidth(coords) * cells) * .34, .02, .36);
+          float dots = 1. - smoothstep(.32 - aa, .32 + aa, dist - .065 * land.r);
+
+          float hue = normal.x - .56 * normal.y;
+          vec3 ink = mix(vec3(.02, .70, .78), vec3(.10, .36, .88), smoothstep(-1., .13, hue));
+          ink = mix(ink, vec3(.47, .27, .81), smoothstep(.04, 1., hue));
+          ink *= 1. - land.r * .22;
+          vec3 color = mix(ocean, ink, dots * land.a * (1. - .6 * rim * rim));
+          gl_FragColor = vec4(mix(color, vec3(.82, .92, 1.), pow(rim, 7.)), 1.);
         }
       `
     })
@@ -114,8 +147,6 @@ async function createAtlas(frame) {
   const surface = document.createElement("canvas");
   surface.width = 2048;
   surface.height = 1024;
-  // Render the globe and graticule even while the geography is in transit.
-  paintAtlas(surface, {}, []);
   let earth;
   try {
     earth = makeEarth(await import("three"), surface);
@@ -170,7 +201,11 @@ async function createAtlas(frame) {
     const w = label.offsetWidth;
     const h = label.offsetHeight;
     const left = Math.min(width - w, Math.max(0, current.x - w / 2));
-    const below = current.y < h + 20;
+    // Avoid covering nearby markers when the selected region rotates past them.
+    const obstructed = top => pins.some(pin => pin !== current && !pin.marker.hidden &&
+      pin.x > left - 9 && pin.x < left + w + 9 && pin.y > top - 9 && pin.y < top + h + 9);
+    const below = current.y < h + 21 || (current.y + h + 21 <= height &&
+      obstructed(current.y - h - 21) && !obstructed(current.y + 21));
     label.classList.toggle("below", below);
     label.style.setProperty("--tip", (current.x - left) + "px");
     label.style.transform = "translate(" + left + "px," + (current.y + (below ? 21 : -h - 21)) + "px)";
@@ -257,7 +292,7 @@ async function createAtlas(frame) {
       for (const pin of pins) pin.marker.remove();
       destination = hovered = null;
       highlight(null);
-      paintAtlas(surface, shapes, rows);
+      paintAtlas(surface, shapes, rows, !earth);
       earth?.update();
       pins = [];
       for (const row of rows) {
