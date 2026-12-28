@@ -2570,9 +2570,6 @@
                 <img src="assets/gallery/rocky-coast.webp" alt="Junfeng Xia in a red jacket on a rocky coastline" width="692" height="1020" loading="lazy" decoding="async">
               </figure>
               <figure class="gallery-tile">
-                <img src="assets/gallery/miccai-2026-entrance.jpg" alt="Junfeng Xia at the MICCAI 2026 entrance" width="1706" height="1279" loading="lazy" decoding="async">
-              </figure>
-              <figure class="gallery-tile">
                 <img src="assets/gallery/lab-outing.jpg" alt="Research group outing under a blue sky" width="3024" height="4032" loading="lazy" decoding="async">
               </figure>
               <figure class="gallery-tile">
@@ -2692,7 +2689,7 @@
 
     (() => {
       const panel = document.querySelector("#visitors");
-      const load = () => import("./scripts/visitor-globe.mjs")
+      const load = () => import("./scripts/visitor-globe.mjs?v=eeb7072")
         .then(({ mount }) => mount(panel))
         .catch(() => {
           panel.querySelector('[role="status"]').textContent = "Visitor data is temporarily unavailable.";
